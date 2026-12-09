@@ -1,0 +1,417 @@
+"use client";
+
+import Link from "next/link";
+import { Suspense, useMemo, useState } from "react";
+import { useSearchParams } from "next/navigation";
+import { ArrowLeft, Check, ChevronLeft, ChevronRight, Clock, CreditCard, Heart, Lock, MapPin } from "lucide-react";
+import {
+  CATEGORIAS,
+  NEGOCIO,
+  SUCURSALES,
+  formatoDuracion,
+  horarioDia,
+  mxn,
+  precioTexto,
+  type Categoria,
+  type SucursalId,
+} from "@/lib/catalogo";
+import { acciones, useStore } from "@/lib/store";
+import { HexBee, HexIcon, Logo, PanalFlotante, WhatsAppIcon } from "@/components/marca";
+
+const PASOS = ["Sucursal", "Servicio", "Fecha y hora", "Tus datos"];
+
+export default function ReservarPage() {
+  return (
+    <Suspense fallback={null}>
+      <Reserva />
+    </Suspense>
+  );
+}
+
+function Reserva() {
+  const params = useSearchParams();
+  const store = useStore();
+  const servicioInicial = params.get("servicio");
+  const sucursalInicial = (params.get("sucursal") as SucursalId | null) ?? (servicioInicial?.split("-")[0] as SucursalId | undefined) ?? null;
+
+  const [paso, setPaso] = useState(servicioInicial ? 2 : sucursalInicial ? 1 : 0);
+  const [sucursal, setSucursal] = useState<SucursalId | null>(sucursalInicial);
+  const [servicioId, setServicioId] = useState<string | null>(servicioInicial);
+  const [categoria, setCategoria] = useState<Categoria | null>(null);
+  const [dia, setDia] = useState<Date | null>(null);
+  const [hora, setHora] = useState<string | null>(null);
+  const [datos, setDatos] = useState({ nombre: "", apellido: "", correo: "", telefono: "", notas: "", acepta: false });
+  const [pagando, setPagando] = useState(false);
+  const [confirmada, setConfirmada] = useState<string | null>(null);
+
+  const servicios = store?.servicios.filter((s) => s.activo && s.sucursal === sucursal) ?? [];
+  const servicio = store?.servicios.find((s) => s.id === servicioId) ?? null;
+  const anticipo = servicio && servicio.precio > 0 ? Math.min(store?.config.anticipo ?? 100, servicio.precio) : 0;
+
+  const dias = useMemo(() => {
+    const hoy = new Date();
+    hoy.setHours(0, 0, 0, 0);
+    return Array.from({ length: 21 }, (_, i) => {
+      const d = new Date(hoy);
+      d.setDate(d.getDate() + i);
+      return d;
+    });
+  }, []);
+
+  const horarios = useMemo(() => {
+    if (!dia || !sucursal || !servicio || !store) return [];
+    const rango = horarioDia(sucursal, dia.getDay());
+    if (!rango) return [];
+    const dur = (servicio.duracion ?? 60) / 60;
+    const ahora = new Date();
+    const capacidad = Math.max(
+      1,
+      store.equipo.filter((e) => e.activo && e.categorias.includes(servicio.categoria) && (e.sucursal === sucursal || e.sucursal === "ambas")).length,
+    );
+    const lista: { h: string; libre: boolean }[] = [];
+    for (let t = rango[0]; t + dur <= rango[1] + 0.001; t += 0.5) {
+      const ini = new Date(dia);
+      ini.setHours(Math.floor(t), t % 1 ? 30 : 0, 0, 0);
+      const fin = new Date(ini.getTime() + dur * 3600000);
+      const ocupadas = store.citas.filter((c) => {
+        if (c.sucursal !== sucursal || c.categoria !== servicio.categoria || c.estado === "cancelada") return false;
+        const ci = new Date(c.inicio).getTime();
+        const cf = ci + c.duracion * 60000;
+        return ci < fin.getTime() && cf > ini.getTime();
+      }).length;
+      lista.push({
+        h: `${String(Math.floor(t)).padStart(2, "0")}:${t % 1 ? "30" : "00"}`,
+        libre: ini > ahora && ocupadas < capacidad,
+      });
+    }
+    return lista;
+  }, [dia, sucursal, servicio, store]);
+
+  if (!store) return <main className="min-h-screen" />;
+
+  const datosOk = datos.nombre.trim() && datos.apellido.trim() && /\S+@\S+\.\S+/.test(datos.correo) && datos.telefono.replace(/\D/g, "").length >= 10 && datos.acepta;
+
+  function confirmar() {
+    if (!servicio || !sucursal || !dia || !hora || !store) return;
+    setPagando(true);
+    setTimeout(() => {
+      const nombre = `${datos.nombre.trim()} ${datos.apellido.trim()}`;
+      const tel = datos.telefono.replace(/\D/g, "");
+      const existente = store.clientas.find((c) => c.telefono.replace(/\D/g, "") === tel);
+      const clientaId =
+        existente?.id ??
+        acciones.nuevaClienta({ nombre, telefono: datos.telefono, correo: datos.correo, sucursal, cumple: "", notas: datos.notas, etiquetas: ["Nueva"] });
+      const [h, m] = hora.split(":").map(Number);
+      const inicio = new Date(dia);
+      inicio.setHours(h, m, 0, 0);
+      const apta = store.equipo.find((e) => e.activo && e.categorias.includes(servicio.categoria) && (e.sucursal === sucursal || e.sucursal === "ambas"));
+      const id = acciones.crearCita({
+        clienta_id: clientaId,
+        clienta: existente?.nombre ?? nombre,
+        servicio_id: servicio.id,
+        servicio: servicio.nombre,
+        categoria: servicio.categoria,
+        sucursal,
+        especialista_id: apta?.id ?? store.equipo[0].id,
+        inicio: inicio.toISOString(),
+        duracion: servicio.duracion ?? 60,
+        precio: servicio.precio,
+        anticipo,
+        estado: "confirmada",
+        metodo: "tarjeta",
+        notas: datos.notas,
+        origen: "web",
+      });
+      setPagando(false);
+      setConfirmada(id);
+    }, 1200);
+  }
+
+  const suc = SUCURSALES.find((s) => s.id === sucursal);
+
+  if (confirmada && servicio && dia && hora) {
+    return (
+      <main className="panal-bg relative grid min-h-screen place-items-center px-5 py-16">
+        <PanalFlotante />
+        <div className="card anim-in relative w-full max-w-lg p-8 text-center sm:p-10">
+          <div className="mx-auto w-fit"><HexIcon tono="solido" size={74}><Check className="h-8 w-8" /></HexIcon></div>
+          <h1 className="mt-6 text-3xl font-bold">
+            ¡Lista, <span className="script texto-oro text-5xl">{datos.nombre}</span>!
+          </h1>
+          <p className="mt-2 text-ciruela-suave">Tu cita quedó confirmada. Te esperamos con mucho cariño 💕</p>
+          <div className="mt-7 space-y-2 rounded-3xl bg-rosa-50 p-5 text-left text-sm">
+            <Fila k="Servicio" v={servicio.nombre} />
+            <Fila k="Sucursal" v={suc?.nombre ?? ""} />
+            <Fila k="Fecha" v={dia.toLocaleDateString("es-MX", { weekday: "long", day: "numeric", month: "long" })} />
+            <Fila k="Hora" v={hora} />
+            <Fila k="Anticipo pagado" v={mxn.format(anticipo)} />
+            <Fila k="Resta en sucursal" v={mxn.format(servicio.precio - anticipo)} />
+          </div>
+          <div className="mt-7 flex flex-wrap justify-center gap-3">
+            <Link href="/" className="btn-blanco px-5 py-2.5 text-sm">Volver al inicio</Link>
+            <a href={NEGOCIO.whatsapp} target="_blank" rel="noopener noreferrer" className="btn-rosa px-5 py-2.5 text-sm">
+              <WhatsAppIcon /> Dudas por WhatsApp
+            </a>
+          </div>
+          <p className="mt-6 text-[11px] text-ciruela-suave">Demostración: el pago es simulado y la cita se guarda en este navegador; ya aparece en el panel.</p>
+        </div>
+      </main>
+    );
+  }
+
+  return (
+    <main className="min-h-screen pb-20">
+      <header className="border-b border-rosa-100 bg-white/80 backdrop-blur">
+        <div className="mx-auto flex max-w-6xl items-center justify-between px-5 py-3">
+          <Link href="/" className="flex items-center gap-2 text-sm font-bold text-ciruela-suave hover:text-rosa-600">
+            <ArrowLeft className="h-4 w-4" /> Inicio
+          </Link>
+          <Logo className="h-10 w-auto" />
+          <span className="w-16" />
+        </div>
+      </header>
+
+      <div className="mx-auto max-w-6xl px-5 pt-10">
+        <div className="text-center">
+          <p className="kicker">Agenda en línea</p>
+          <h1 className="mt-2 text-3xl font-bold sm:text-4xl">
+            Reserva tu <span className="script texto-oro text-5xl sm:text-6xl">momento dulce</span>
+          </h1>
+        </div>
+
+        {/* Pasos en hexágonos */}
+        <ol className="mx-auto mt-8 flex max-w-2xl items-center justify-between">
+          {PASOS.map((p, i) => (
+            <li key={p} className="flex flex-1 items-center">
+              <button
+                disabled={i > paso}
+                onClick={() => setPaso(i)}
+                className="flex flex-col items-center gap-1.5 disabled:cursor-default"
+              >
+                <span
+                  className="hex grid h-10 w-11 place-items-center text-sm font-bold transition-all"
+                  style={{
+                    background: i < paso ? "var(--oro)" : i === paso ? "var(--rosa-grad)" : "#ffe8f0",
+                    color: i <= paso ? "white" : "#d93d78",
+                  }}
+                >
+                  {i < paso ? <Check className="h-4 w-4" /> : i + 1}
+                </span>
+                <span className={`text-[11px] font-bold ${i === paso ? "text-rosa-700" : "text-ciruela-suave"}`}>{p}</span>
+              </button>
+              {i < PASOS.length - 1 && <span className={`mx-1 mb-5 h-0.5 flex-1 rounded ${i < paso ? "bg-miel-300" : "bg-rosa-100"}`} />}
+            </li>
+          ))}
+        </ol>
+
+        <div className="mt-10 grid gap-6 lg:grid-cols-[1fr_340px]">
+          <section className="card anim-in p-5 sm:p-8">
+            {paso === 0 && (
+              <div className="grid gap-4 sm:grid-cols-2">
+                {SUCURSALES.map((s, i) => (
+                  <button
+                    key={s.id}
+                    onClick={() => {
+                      setSucursal(s.id);
+                      setServicioId(null);
+                      setCategoria(null);
+                      setDia(null);
+                      setHora(null);
+                      setPaso(1);
+                    }}
+                    className={`card-hover relative overflow-hidden rounded-[1.75rem] p-6 text-left ring-2 ${sucursal === s.id ? "ring-rosa-400" : "ring-transparent"} ${i ? "tono-lila" : "tono-rosa"}`}
+                  >
+                    <span className="hex absolute -bottom-8 -right-6 h-28 w-32 bg-white/50" />
+                    <p className="kicker">{s.colonia}</p>
+                    <p className="mt-1 text-xl font-bold">{s.nombre}</p>
+                    <p className="mt-2 text-sm text-ciruela-suave">{s.enfoque}</p>
+                    <p className="mt-4 flex items-start gap-1.5 text-xs font-semibold text-ciruela-suave">
+                      <MapPin className="mt-0.5 h-3.5 w-3.5 shrink-0" /> {s.direccion}
+                    </p>
+                  </button>
+                ))}
+              </div>
+            )}
+
+            {paso === 1 && (
+              <div>
+                <div className="scroll-x -mx-1 mb-5 flex gap-2 px-1 pb-2">
+                  <button className={`chip ${!categoria ? "is-on" : ""}`} onClick={() => setCategoria(null)}>Todo</button>
+                  {CATEGORIAS.filter((c) => servicios.some((s) => s.categoria === c.id)).map((c) => (
+                    <button key={c.id} className={`chip ${categoria === c.id ? "is-on" : ""}`} onClick={() => setCategoria(c.id)}>
+                      {c.emoji} {c.id}
+                    </button>
+                  ))}
+                </div>
+                <div className="grid max-h-[520px] gap-2.5 overflow-y-auto pr-1 sm:grid-cols-2">
+                  {servicios
+                    .filter((s) => !categoria || s.categoria === categoria)
+                    .map((s) => (
+                      <button
+                        key={s.id}
+                        onClick={() => {
+                          setServicioId(s.id);
+                          setHora(null);
+                          setPaso(2);
+                        }}
+                        className={`rounded-3xl border-2 p-4 text-left transition-all hover:border-rosa-300 ${servicioId === s.id ? "border-rosa-400 bg-rosa-50" : "border-rosa-100 bg-white"}`}
+                      >
+                        <div className="flex justify-between gap-2">
+                          <span className="font-bold leading-tight">{s.nombre}</span>
+                          <span className="shrink-0 font-bold text-rosa-600">{precioTexto(s.precio)}</span>
+                        </div>
+                        <span className="mt-1 flex items-center gap-1 text-xs text-ciruela-suave">
+                          <Clock className="h-3 w-3" /> {formatoDuracion(s.duracion)} · {s.categoria}
+                        </span>
+                      </button>
+                    ))}
+                </div>
+              </div>
+            )}
+
+            {paso === 2 && servicio && (
+              <div>
+                <p className="mb-3 text-sm font-bold">Elige el día</p>
+                <div className="scroll-x -mx-1 flex gap-2 px-1 pb-3">
+                  {dias.map((d) => {
+                    const cerrado = !horarioDia(servicio.sucursal, d.getDay());
+                    const activo = dia?.toDateString() === d.toDateString();
+                    return (
+                      <button
+                        key={d.toISOString()}
+                        disabled={cerrado}
+                        onClick={() => {
+                          setDia(d);
+                          setHora(null);
+                        }}
+                        className={`flex w-16 shrink-0 flex-col items-center rounded-3xl border-2 py-3 transition-all disabled:opacity-35 ${
+                          activo ? "border-transparent text-white shadow-lg" : "border-rosa-100 bg-white hover:border-rosa-300"
+                        }`}
+                        style={activo ? { background: "var(--rosa-grad)" } : undefined}
+                      >
+                        <span className="text-[10px] font-bold uppercase">{d.toLocaleDateString("es-MX", { weekday: "short" })}</span>
+                        <span className="text-xl font-bold">{d.getDate()}</span>
+                        <span className="text-[10px]">{cerrado ? "cerrado" : d.toLocaleDateString("es-MX", { month: "short" })}</span>
+                      </button>
+                    );
+                  })}
+                </div>
+                {dia && (
+                  <>
+                    <p className="mb-3 mt-6 text-sm font-bold">Horarios disponibles</p>
+                    <div className="grid grid-cols-3 gap-2 sm:grid-cols-5">
+                      {horarios.map((h) => (
+                        <button
+                          key={h.h}
+                          disabled={!h.libre}
+                          onClick={() => setHora(h.h)}
+                          className={`hex py-3 text-sm font-bold transition-all disabled:opacity-30 ${
+                            hora === h.h ? "text-white" : "bg-rosa-50 text-rosa-700 hover:bg-rosa-100"
+                          }`}
+                          style={hora === h.h ? { background: "var(--rosa-grad)" } : undefined}
+                        >
+                          {h.h}
+                        </button>
+                      ))}
+                      {!horarios.some((h) => h.libre) && <p className="col-span-full text-sm text-ciruela-suave">No quedan horarios este día. Prueba otro 💕</p>}
+                    </div>
+                  </>
+                )}
+                <div className="mt-8 flex justify-end">
+                  <button disabled={!hora} onClick={() => setPaso(3)} className="btn-rosa px-6 py-3 text-sm">
+                    Continuar <ChevronRight className="h-4 w-4" />
+                  </button>
+                </div>
+              </div>
+            )}
+
+            {paso === 3 && (
+              <form
+                onSubmit={(e) => {
+                  e.preventDefault();
+                  if (datosOk) confirmar();
+                }}
+                className="grid gap-4 sm:grid-cols-2"
+              >
+                <Campo label="Nombre" v={datos.nombre} on={(v) => setDatos({ ...datos, nombre: v })} />
+                <Campo label="Apellido" v={datos.apellido} on={(v) => setDatos({ ...datos, apellido: v })} />
+                <Campo label="Correo" type="email" v={datos.correo} on={(v) => setDatos({ ...datos, correo: v })} />
+                <Campo label="Teléfono (10 dígitos)" type="tel" v={datos.telefono} on={(v) => setDatos({ ...datos, telefono: v })} />
+                <label className="sm:col-span-2">
+                  <span className="etiqueta">Observaciones (opcional)</span>
+                  <textarea rows={3} className="campo" value={datos.notas} onChange={(e) => setDatos({ ...datos, notas: e.target.value })} placeholder="Diseño que te gustaría, alergias, etc." />
+                </label>
+                <label className="flex items-start gap-3 text-xs text-ciruela-suave sm:col-span-2">
+                  <input type="checkbox" checked={datos.acepta} onChange={(e) => setDatos({ ...datos, acepta: e.target.checked })} className="mt-0.5 h-4 w-4 accent-rosa-500" />
+                  Autorizo el uso de mis datos personales para gestionar mi cita y recibir recordatorios.
+                </label>
+                <div className="rounded-3xl bg-rosa-50 p-4 text-sm sm:col-span-2">
+                  <p className="flex items-center gap-2 font-bold"><CreditCard className="h-4 w-4 text-rosa-500" /> Pago de anticipo</p>
+                  <p className="mt-1 text-ciruela-suave">
+                    {anticipo > 0
+                      ? `Apartamos tu lugar con ${mxn.format(anticipo)} en línea; el resto lo pagas en sucursal.`
+                      : "Este servicio no requiere anticipo."}
+                  </p>
+                </div>
+                <div className="flex justify-between sm:col-span-2">
+                  <button type="button" onClick={() => setPaso(2)} className="btn-blanco px-5 py-3 text-sm">
+                    <ChevronLeft className="h-4 w-4" /> Atrás
+                  </button>
+                  <button disabled={!datosOk || pagando} className="btn-rosa px-6 py-3 text-sm">
+                    <Lock className="h-4 w-4" /> {pagando ? "Procesando…" : anticipo > 0 ? `Pagar ${mxn.format(anticipo)} y agendar` : "Agendar ahora"}
+                  </button>
+                </div>
+              </form>
+            )}
+          </section>
+
+          {/* Resumen */}
+          <aside className="card relative h-fit overflow-hidden p-6 lg:sticky lg:top-6">
+            <div className="panal-bg absolute inset-0 opacity-60" />
+            <div className="relative">
+              <div className="flex items-center gap-3">
+                <HexBee size={42} />
+                <p className="font-bold">Tu cita</p>
+              </div>
+              <div className="mt-5 space-y-3 text-sm">
+                <Fila k="Sucursal" v={suc?.nombre ?? "—"} />
+                <Fila k="Servicio" v={servicio?.nombre ?? "—"} />
+                <Fila k="Duración" v={servicio ? formatoDuracion(servicio.duracion) : "—"} />
+                <Fila k="Fecha" v={dia ? dia.toLocaleDateString("es-MX", { weekday: "short", day: "numeric", month: "short" }) : "—"} />
+                <Fila k="Hora" v={hora ?? "—"} />
+              </div>
+              {servicio && (
+                <div className="mt-5 border-t border-rosa-100 pt-4">
+                  <Fila k="Total" v={precioTexto(servicio.precio)} fuerte />
+                  <Fila k="Anticipo hoy" v={mxn.format(anticipo)} />
+                </div>
+              )}
+              {servicio?.nota && <p className="mt-4 rounded-2xl bg-white/80 p-3 text-xs leading-relaxed text-ciruela-suave">{servicio.nota}</p>}
+              <p className="mt-5 flex items-center gap-1.5 text-xs text-ciruela-suave">
+                <Heart className="h-3.5 w-3.5 text-rosa-400" /> ¡Ponte linda para ti!
+              </p>
+            </div>
+          </aside>
+        </div>
+      </div>
+    </main>
+  );
+}
+
+function Fila({ k, v, fuerte }: { k: string; v: string; fuerte?: boolean }) {
+  return (
+    <p className="flex justify-between gap-4">
+      <span className="text-ciruela-suave">{k}</span>
+      <span className={`text-right ${fuerte ? "text-lg font-bold text-rosa-600" : "font-bold"}`}>{v}</span>
+    </p>
+  );
+}
+
+function Campo({ label, v, on, type = "text" }: { label: string; v: string; on: (v: string) => void; type?: string }) {
+  return (
+    <label>
+      <span className="etiqueta">{label}</span>
+      <input type={type} value={v} onChange={(e) => on(e.target.value)} className="campo" required />
+    </label>
+  );
+}
