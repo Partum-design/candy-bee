@@ -19,10 +19,14 @@ de ejemplo**.
 | Ruta | Qué es |
 |---|---|
 | `/` | Página principal del negocio: hero con panal, categorías, catálogo con precios por sucursal, propuesta, sucursales, promos y contacto |
-| `/reservar` | Reserva en línea en 4 pasos (sucursal → servicio → fecha/hora → datos + anticipo simulado). La cita aparece en el panel |
+| `/reservar` | Reserva en línea en 4 pasos con anticipo por **Stripe** o **Mercado Pago** (o pago en sucursal) y pase con QR al confirmar |
+| `/cita/[id]` | Pase digital de la cita: QR para recepción, confirmar/cancelar, agregar a Google/Apple/Outlook, compartir |
+| `/tarjeta` | Tarjeta de fidelidad digital: sellos en panal, niveles, QR de socia, próxima cita e historial |
 | `/login` | Acceso al panel (modo demo: Dueña o Recepción) |
 | `/dashboard` | Panel: ingresos del mes, próxima cita, KPIs, ingresos por categoría, gráfica 30 días, top servicios, agenda de hoy, producción del equipo y alertas |
-| `/dashboard/agenda` | Calendario semanal por especialista + lista con filtros; detalle y cambio de estado; alta desde mostrador |
+| `/dashboard/agenda` | Vista **Día** por especialista (línea de hora actual), **Semana** en columnas por día y **Lista**; detalle con pase QR, registro de llegada y envío por WhatsApp |
+| `/dashboard/escaner` | Escáner QR de recepción: registra llegada + sello, o lee la tarjeta y canjea premios |
+| `/dashboard/integraciones` | Estado de Stripe, Mercado Pago, Google Calendar, WhatsApp y GA4 con las variables que faltan |
 | `/dashboard/clientas` | CRM: segmentos (VIP, frecuentes, nuevas, en riesgo, cumpleañeras), ficha 360, lealtad, historial |
 | `/dashboard/servicios` | Catálogo editable (precio, duración, descripción, visible/oculto). Se refleja en el sitio |
 | `/dashboard/equipo` | Especialistas, especialidades, comisiones y producción |
@@ -33,6 +37,17 @@ de ejemplo**.
 | `/dashboard/configuracion` | Anticipo, recordatorios, lealtad, mensajes, reinicio de la demo |
 
 El selector **Ambas sucursales / Studio / Spa** de la barra superior filtra todos los módulos.
+
+## Marca
+
+- Logotipo oficial redibujado en alta resolución en tres versiones: `public/logo-color.png`
+  (abeja dorada + "CandyBee" rosa), `logo-oro.png` (fondos oscuros) y `logo-blanco.png`; el
+  símbolo solo en `marca-*.png`.
+- `AbejaAmigable` (SVG): la abeja del logotipo con color, ojitos y alas que aletean. Se usa en el
+  preloader (se muestra una vez por sesión), el favicon y los estados vacíos.
+- Iconos de línea (lucide) en lugar de emojis; fotos de servicios en `public/img` (Unsplash).
+
+Integraciones y pagos: ver [`docs/INTEGRACIONES.md`](docs/INTEGRACIONES.md).
 
 ## Siguiente fase: base de datos
 

@@ -3,10 +3,9 @@
 import Link from "next/link";
 import { Suspense, useMemo, useState } from "react";
 import { useSearchParams } from "next/navigation";
-import { ArrowLeft, Check, ChevronLeft, ChevronRight, Clock, CreditCard, Heart, Lock, MapPin } from "lucide-react";
+import { ArrowLeft, Check, ChevronLeft, ChevronRight, Clock, CreditCard, Heart, Lock, MapPin, ShieldCheck, Store } from "lucide-react";
 import {
   CATEGORIAS,
-  NEGOCIO,
   SUCURSALES,
   formatoDuracion,
   horarioDia,
@@ -15,8 +14,11 @@ import {
   type Categoria,
   type SucursalId,
 } from "@/lib/catalogo";
-import { acciones, useStore } from "@/lib/store";
-import { HexBee, HexIcon, Logo, PanalFlotante, WhatsAppIcon } from "@/components/marca";
+import { acciones, useStore, type Cita, type ProveedorPago } from "@/lib/store";
+import { rutaPase, datosDeCita } from "@/lib/pase";
+import { PaseCita } from "@/components/cita/PaseCita";
+import { AmexMark, MastercardMark, MercadoPagoMark, StripeMark, VisaMark } from "@/components/pagos/Marcas";
+import { AbejaAmigable, IconoCategoria, Logo, PanalFlotante } from "@/components/marca";
 
 const PASOS = ["Sucursal", "Servicio", "Fecha y hora", "Tus datos"];
 
@@ -42,6 +44,8 @@ function Reserva() {
   const [hora, setHora] = useState<string | null>(null);
   const [datos, setDatos] = useState({ nombre: "", apellido: "", correo: "", telefono: "", notas: "", acepta: false });
   const [pagando, setPagando] = useState(false);
+  const [proveedor, setProveedor] = useState<"stripe" | "mercadopago" | "sucursal">("stripe");
+  const [errorPago, setErrorPago] = useState("");
   const [confirmada, setConfirmada] = useState<string | null>(null);
 
   const servicios = store?.servicios.filter((s) => s.activo && s.sucursal === sucursal) ?? [];
@@ -91,70 +95,102 @@ function Reserva() {
 
   const datosOk = datos.nombre.trim() && datos.apellido.trim() && /\S+@\S+\.\S+/.test(datos.correo) && datos.telefono.replace(/\D/g, "").length >= 10 && datos.acepta;
 
-  function confirmar() {
+  async function confirmar() {
     if (!servicio || !sucursal || !dia || !hora || !store) return;
     setPagando(true);
-    setTimeout(() => {
-      const nombre = `${datos.nombre.trim()} ${datos.apellido.trim()}`;
-      const tel = datos.telefono.replace(/\D/g, "");
-      const existente = store.clientas.find((c) => c.telefono.replace(/\D/g, "") === tel);
-      const clientaId =
-        existente?.id ??
-        acciones.nuevaClienta({ nombre, telefono: datos.telefono, correo: datos.correo, sucursal, cumple: "", notas: datos.notas, etiquetas: ["Nueva"] });
-      const [h, m] = hora.split(":").map(Number);
-      const inicio = new Date(dia);
-      inicio.setHours(h, m, 0, 0);
-      const apta = store.equipo.find((e) => e.activo && e.categorias.includes(servicio.categoria) && (e.sucursal === sucursal || e.sucursal === "ambas"));
-      const id = acciones.crearCita({
-        clienta_id: clientaId,
-        clienta: existente?.nombre ?? nombre,
-        servicio_id: servicio.id,
-        servicio: servicio.nombre,
-        categoria: servicio.categoria,
-        sucursal,
-        especialista_id: apta?.id ?? store.equipo[0].id,
-        inicio: inicio.toISOString(),
-        duracion: servicio.duracion ?? 60,
-        precio: servicio.precio,
-        anticipo,
-        estado: "confirmada",
-        metodo: "tarjeta",
-        notas: datos.notas,
-        origen: "web",
-      });
-      setPagando(false);
-      setConfirmada(id);
-    }, 1200);
+    setErrorPago("");
+    const nombre = `${datos.nombre.trim()} ${datos.apellido.trim()}`;
+    const tel = datos.telefono.replace(/\D/g, "");
+    const existente = store.clientas.find((c) => c.telefono.replace(/\D/g, "") === tel);
+    const clientaId =
+      existente?.id ??
+      acciones.nuevaClienta({ nombre, telefono: datos.telefono, correo: datos.correo, sucursal, cumple: "", notas: datos.notas, etiquetas: ["Nueva"] });
+    const [h, m] = hora.split(":").map(Number);
+    const inicio = new Date(dia);
+    inicio.setHours(h, m, 0, 0);
+    const apta = store.equipo.find((e) => e.activo && e.categorias.includes(servicio.categoria) && (e.sucursal === sucursal || e.sucursal === "ambas"));
+    const enLinea = anticipo > 0 && proveedor !== "sucursal";
+    const nueva: Omit<Cita, "id"> = {
+      clienta_id: clientaId,
+      clienta: existente?.nombre ?? nombre,
+      servicio_id: servicio.id,
+      servicio: servicio.nombre,
+      categoria: servicio.categoria,
+      sucursal,
+      especialista_id: apta?.id ?? store.equipo[0].id,
+      inicio: inicio.toISOString(),
+      duracion: servicio.duracion ?? 60,
+      precio: servicio.precio,
+      anticipo: enLinea ? anticipo : 0,
+      estado: enLinea ? "confirmada" : "pendiente",
+      metodo: proveedor === "mercadopago" ? "mercadopago" : "tarjeta",
+      notas: datos.notas,
+      origen: "web",
+      pago: enLinea ? { proveedor: proveedor as ProveedorPago, estado: "pendiente" } : { proveedor: "sucursal", estado: "pendiente" },
+    };
+    const id = acciones.crearCita(nueva);
+    try {
+      localStorage.setItem("cb-socia", clientaId);
+    } catch {
+      /* sin almacenamiento */
+    }
+
+    if (enLinea) {
+      const retorno = rutaPase({ ...nueva, id });
+      try {
+        const r = await fetch("/api/pagos/checkout", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ proveedor, citaId: id, concepto: servicio.nombre, monto: anticipo, correo: datos.correo, retorno }),
+        });
+        const j = (await r.json()) as { url?: string; demo?: boolean; error?: string };
+        if (j.url) {
+          window.location.href = j.url;
+          return;
+        }
+        if (!j.demo) throw new Error(j.error ?? "No se pudo iniciar el pago");
+        // Demostración: pasarela sin credenciales, se simula el cobro
+        await new Promise((ok) => setTimeout(ok, 1100));
+        acciones.registrarPago(id, { proveedor: "demo", estado: "pagado", fecha: new Date().toISOString() });
+      } catch (e) {
+        setErrorPago(e instanceof Error ? e.message : "No se pudo iniciar el pago");
+        acciones.estadoCita(id, "cancelada");
+        setPagando(false);
+        return;
+      }
+    }
+    setPagando(false);
+    setConfirmada(id);
   }
 
   const suc = SUCURSALES.find((s) => s.id === sucursal);
 
-  if (confirmada && servicio && dia && hora) {
+  const citaConfirmada = confirmada ? store.citas.find((c) => c.id === confirmada) : null;
+  if (citaConfirmada) {
     return (
-      <main className="panal-bg relative grid min-h-screen place-items-center px-5 py-16">
-        <PanalFlotante />
-        <div className="card anim-in relative w-full max-w-lg p-8 text-center sm:p-10">
-          <div className="mx-auto w-fit"><HexIcon tono="solido" size={74}><Check className="h-8 w-8" /></HexIcon></div>
-          <h1 className="mt-6 text-3xl font-bold">
+      <main className="panal-bg relative min-h-screen px-5 pb-16 pt-8">
+        <PanalFlotante className="opacity-60" />
+        <div className="relative mx-auto max-w-md text-center">
+          <div className="mx-auto w-fit"><AbejaAmigable size={76} animada /></div>
+          <h1 className="anim-in mt-3 text-3xl font-bold">
             ¡Lista, <span className="script texto-oro text-5xl">{datos.nombre}</span>!
           </h1>
-          <p className="mt-2 text-ciruela-suave">Tu cita quedó confirmada. Te esperamos con mucho cariño 💕</p>
-          <div className="mt-7 space-y-2 rounded-3xl bg-rosa-50 p-5 text-left text-sm">
-            <Fila k="Servicio" v={servicio.nombre} />
-            <Fila k="Sucursal" v={suc?.nombre ?? ""} />
-            <Fila k="Fecha" v={dia.toLocaleDateString("es-MX", { weekday: "long", day: "numeric", month: "long" })} />
-            <Fila k="Hora" v={hora} />
-            <Fila k="Anticipo pagado" v={mxn.format(anticipo)} />
-            <Fila k="Resta en sucursal" v={mxn.format(servicio.precio - anticipo)} />
-          </div>
-          <div className="mt-7 flex flex-wrap justify-center gap-3">
-            <Link href="/" className="btn-blanco px-5 py-2.5 text-sm">Volver al inicio</Link>
-            <a href={NEGOCIO.whatsapp} target="_blank" rel="noopener noreferrer" className="btn-rosa px-5 py-2.5 text-sm">
-              <WhatsAppIcon /> Dudas por WhatsApp
-            </a>
-          </div>
-          <p className="mt-6 text-[11px] text-ciruela-suave">Demostración: el pago es simulado y la cita se guarda en este navegador; ya aparece en el panel.</p>
+          <p className="mt-1 text-sm text-ciruela-suave">
+            {citaConfirmada.estado === "confirmada" ? "Tu cita quedó confirmada." : "Tu cita quedó apartada; confírmala desde tu pase."} Guarda tu pase: el QR registra tu llegada y suma un sello a tu tarjeta.
+          </p>
         </div>
+        <div className="relative mt-6">
+          <PaseCita
+            datos={datosDeCita(citaConfirmada)}
+            ruta={rutaPase(citaConfirmada)}
+            cita={citaConfirmada}
+            onConfirmar={() => acciones.confirmarAsistencia(citaConfirmada.id)}
+          />
+        </div>
+        <p className="relative mx-auto mt-5 max-w-md text-center text-[11px] text-ciruela-suave">
+          {citaConfirmada.pago?.proveedor === "demo" ? "Demostración: el pago se simuló porque la pasarela aún no tiene credenciales. " : ""}
+          <Link href="/" className="font-bold text-rosa-600">Volver al inicio</Link>
+        </p>
       </main>
     );
   }
@@ -166,7 +202,7 @@ function Reserva() {
           <Link href="/" className="flex items-center gap-2 text-sm font-bold text-ciruela-suave hover:text-rosa-600">
             <ArrowLeft className="h-4 w-4" /> Inicio
           </Link>
-          <Logo className="h-10 w-auto" />
+          <Logo className="h-14 w-auto sm:h-16" />
           <span className="w-16" />
         </div>
       </header>
@@ -239,7 +275,7 @@ function Reserva() {
                   <button className={`chip ${!categoria ? "is-on" : ""}`} onClick={() => setCategoria(null)}>Todo</button>
                   {CATEGORIAS.filter((c) => servicios.some((s) => s.categoria === c.id)).map((c) => (
                     <button key={c.id} className={`chip ${categoria === c.id ? "is-on" : ""}`} onClick={() => setCategoria(c.id)}>
-                      {c.emoji} {c.id}
+                      <IconoCategoria categoria={c.id} className="h-3.5 w-3.5" /> {c.id}
                     </button>
                   ))}
                 </div>
@@ -313,7 +349,7 @@ function Reserva() {
                           {h.h}
                         </button>
                       ))}
-                      {!horarios.some((h) => h.libre) && <p className="col-span-full text-sm text-ciruela-suave">No quedan horarios este día. Prueba otro 💕</p>}
+                      {!horarios.some((h) => h.libre) && <p className="col-span-full text-sm text-ciruela-suave">No quedan horarios este día. Prueba otro.</p>}
                     </div>
                   </>
                 )}
@@ -345,20 +381,44 @@ function Reserva() {
                   <input type="checkbox" checked={datos.acepta} onChange={(e) => setDatos({ ...datos, acepta: e.target.checked })} className="mt-0.5 h-4 w-4 accent-rosa-500" />
                   Autorizo el uso de mis datos personales para gestionar mi cita y recibir recordatorios.
                 </label>
-                <div className="rounded-3xl bg-rosa-50 p-4 text-sm sm:col-span-2">
-                  <p className="flex items-center gap-2 font-bold"><CreditCard className="h-4 w-4 text-rosa-500" /> Pago de anticipo</p>
-                  <p className="mt-1 text-ciruela-suave">
-                    {anticipo > 0
-                      ? `Apartamos tu lugar con ${mxn.format(anticipo)} en línea; el resto lo pagas en sucursal.`
-                      : "Este servicio no requiere anticipo."}
-                  </p>
+                <div className="sm:col-span-2">
+                  <p className="etiqueta"><span className="inline-flex items-center gap-1.5"><CreditCard className="h-3.5 w-3.5" /> {anticipo > 0 ? `Aparta tu lugar con ${mxn.format(anticipo)}` : "Pago"}</span></p>
+                  {anticipo > 0 ? (
+                    <div className="grid gap-2.5 sm:grid-cols-3">
+                      {([
+                        { id: "stripe", t: "Tarjeta", d: "Crédito o débito", logos: <><VisaMark className="h-3 w-auto" /><MastercardMark compact className="h-4 w-auto" /><AmexMark className="h-4 w-4" /></> },
+                        { id: "mercadopago", t: "Mercado Pago", d: "Saldo, OXXO o SPEI", logos: <MercadoPagoMark compact className="h-7 w-9" /> },
+                        { id: "sucursal", t: "En sucursal", d: "Sin anticipo, confirmas por QR", logos: <Store className="h-4 w-4 text-rosa-500" /> },
+                      ] as const).map((m) => (
+                        <button
+                          type="button"
+                          key={m.id}
+                          onClick={() => setProveedor(m.id)}
+                          className={`relative rounded-3xl border-2 p-4 text-left transition-all ${proveedor === m.id ? "border-rosa-400 bg-rosa-50 shadow-md" : "border-rosa-100 bg-white hover:border-rosa-200"}`}
+                        >
+                          {proveedor === m.id && <span className="absolute right-3 top-3 grid h-5 w-5 place-items-center rounded-full text-white" style={{ background: "var(--rosa-grad)" }}><Check className="h-3 w-3" /></span>}
+                          <span className="flex h-5 items-center gap-1.5">{m.logos}</span>
+                          <span className="mt-2 block text-sm font-bold">{m.t}</span>
+                          <span className="block text-[11px] text-ciruela-suave">{m.d}</span>
+                        </button>
+                      ))}
+                    </div>
+                  ) : (
+                    <p className="rounded-3xl bg-rosa-50 p-4 text-sm text-ciruela-suave">Este servicio no requiere anticipo.</p>
+                  )}
+                  {anticipo > 0 && proveedor !== "sucursal" && (
+                    <p className="mt-2 flex items-center gap-1.5 text-[11px] text-ciruela-suave">
+                      <ShieldCheck className="h-3.5 w-3.5 text-emerald-600" /> Pago seguro procesado por {proveedor === "stripe" ? <StripeMark compact className="inline h-3.5 w-3.5" /> : null} {proveedor === "stripe" ? "Stripe" : "Mercado Pago"}. No guardamos los datos de tu tarjeta.
+                    </p>
+                  )}
+                  {errorPago && <p className="mt-2 text-xs font-bold text-rosa-700">{errorPago}</p>}
                 </div>
                 <div className="flex justify-between sm:col-span-2">
                   <button type="button" onClick={() => setPaso(2)} className="btn-blanco px-5 py-3 text-sm">
                     <ChevronLeft className="h-4 w-4" /> Atrás
                   </button>
                   <button disabled={!datosOk || pagando} className="btn-rosa px-6 py-3 text-sm">
-                    <Lock className="h-4 w-4" /> {pagando ? "Procesando…" : anticipo > 0 ? `Pagar ${mxn.format(anticipo)} y agendar` : "Agendar ahora"}
+                    <Lock className="h-4 w-4" /> {pagando ? "Procesando…" : anticipo > 0 && proveedor !== "sucursal" ? `Pagar ${mxn.format(anticipo)} y agendar` : "Agendar ahora"}
                   </button>
                 </div>
               </form>
@@ -370,7 +430,7 @@ function Reserva() {
             <div className="panal-bg absolute inset-0 opacity-60" />
             <div className="relative">
               <div className="flex items-center gap-3">
-                <HexBee size={42} />
+                <AbejaAmigable size={46} />
                 <p className="font-bold">Tu cita</p>
               </div>
               <div className="mt-5 space-y-3 text-sm">
@@ -383,7 +443,7 @@ function Reserva() {
               {servicio && (
                 <div className="mt-5 border-t border-rosa-100 pt-4">
                   <Fila k="Total" v={precioTexto(servicio.precio)} fuerte />
-                  <Fila k="Anticipo hoy" v={mxn.format(anticipo)} />
+                  <Fila k="Anticipo hoy" v={mxn.format(proveedor === "sucursal" ? 0 : anticipo)} />
                 </div>
               )}
               {servicio?.nota && <p className="mt-4 rounded-2xl bg-white/80 p-3 text-xs leading-relaxed text-ciruela-suave">{servicio.nota}</p>}

@@ -274,19 +274,19 @@ export const SERVICIOS: Servicio[] = BLOQUES.flatMap((b) =>
   })),
 );
 
-export const CATEGORIAS: { id: Categoria; emoji: string; tono: string; resumen: string }[] = [
-  { id: "Manos", emoji: "💅", tono: "rosa", resumen: "Gel, softgel, acrílico, rubber y esculturales" },
-  { id: "Pestañas", emoji: "👁️", tono: "lila", resumen: "Clásicas, híbridas, volumen, aura y lifting" },
-  { id: "Faciales", emoji: "🌸", tono: "durazno", resumen: "Limpieza, anti-acné, anti-edad, peeling y LED" },
-  { id: "Masajes", emoji: "🪷", tono: "menta", resumen: "Relajante, linfático, bambú y piedras calientes" },
-  { id: "Depilación láser", emoji: "✨", tono: "miel", resumen: "Láser de diodo por zona y paquetes de 8 sesiones" },
-  { id: "Hair Artist", emoji: "💇‍♀️", tono: "rosa", resumen: "Cortes, ondas, recogidos, keratina y botox" },
-  { id: "Maquillaje", emoji: "💄", tono: "lila", resumen: "Natural, social, noche, XV años y sesión de fotos" },
-  { id: "Pies", emoji: "🦶", tono: "menta", resumen: "Pedicure spa y pedicure en seco" },
-  { id: "Depilación con cera", emoji: "🍯", tono: "miel", resumen: "Cera española para pieles sensibles" },
-  { id: "Despigmentación", emoji: "🤍", tono: "durazno", resumen: "Axila, cuello, codos, rodillas y entrepierna" },
-  { id: "Moldeo corporal", emoji: "🌷", tono: "rosa", resumen: "Reductivo, reafirmante y velo de novia" },
-  { id: "Experiencias", emoji: "🎀", tono: "lila", resumen: "Day Spa de cumpleaños" },
+export const CATEGORIAS: { id: Categoria; tono: string; resumen: string }[] = [
+  { id: "Manos", tono: "rosa", resumen: "Gel, softgel, acrílico, rubber y esculturales" },
+  { id: "Pestañas", tono: "lila", resumen: "Clásicas, híbridas, volumen, aura y lifting" },
+  { id: "Faciales", tono: "durazno", resumen: "Limpieza, anti-acné, anti-edad, peeling y LED" },
+  { id: "Masajes", tono: "menta", resumen: "Relajante, linfático, bambú y piedras calientes" },
+  { id: "Depilación láser", tono: "miel", resumen: "Láser de diodo por zona y paquetes de 8 sesiones" },
+  { id: "Hair Artist", tono: "rosa", resumen: "Cortes, ondas, recogidos, keratina y botox" },
+  { id: "Maquillaje", tono: "lila", resumen: "Natural, social, noche, XV años y sesión de fotos" },
+  { id: "Pies", tono: "menta", resumen: "Pedicure spa y pedicure en seco" },
+  { id: "Depilación con cera", tono: "miel", resumen: "Cera española para pieles sensibles" },
+  { id: "Despigmentación", tono: "durazno", resumen: "Axila, cuello, codos, rodillas y entrepierna" },
+  { id: "Moldeo corporal", tono: "rosa", resumen: "Reductivo, reafirmante y velo de novia" },
+  { id: "Experiencias", tono: "lila", resumen: "Day Spa de cumpleaños" },
 ];
 
 export const formatoDuracion = (min: number | null) => {

@@ -12,6 +12,8 @@ import {
   LayoutDashboard,
   LogOut,
   Megaphone,
+  Plug,
+  ScanLine,
   Settings,
   Sparkles,
   Store,
@@ -19,11 +21,12 @@ import {
   Wallet,
 } from "lucide-react";
 import { acciones, useStore } from "@/lib/store";
-import { HexBee, Logo } from "@/components/marca";
+import { AbejaAmigable, Logo } from "@/components/marca";
 
 const NAV = [
   { href: "/dashboard", label: "Panel", icon: LayoutDashboard },
   { href: "/dashboard/agenda", label: "Agenda", icon: CalendarDays },
+  { href: "/dashboard/escaner", label: "Escanear QR", corto: "QR", icon: ScanLine },
   { href: "/dashboard/clientas", label: "Clientas", icon: Heart },
   { href: "/dashboard/servicios", label: "Servicios", icon: Sparkles },
   { href: "/dashboard/equipo", label: "Equipo", icon: UserRoundCog },
@@ -31,6 +34,7 @@ const NAV = [
   { href: "/dashboard/caja", label: "Caja y finanzas", corto: "Caja", icon: Wallet },
   { href: "/dashboard/marketing", label: "Marketing", icon: Megaphone },
   { href: "/dashboard/sucursales", label: "Sucursales", icon: Store },
+  { href: "/dashboard/integraciones", label: "Integraciones", icon: Plug },
   { href: "/dashboard/configuracion", label: "Configuración", corto: "Ajustes", icon: Settings },
 ];
 
@@ -54,7 +58,7 @@ export function Shell({ children }: { children: React.ReactNode }) {
   if (!store || !store.sesion) {
     return (
       <div className="grid min-h-screen place-items-center">
-        <HexBee size={56} className="animate-pulse" />
+        <AbejaAmigable size={72} animada />
       </div>
     );
   }
@@ -68,7 +72,7 @@ export function Shell({ children }: { children: React.ReactNode }) {
     <div className="shell">
       <aside className="sidebar">
         <Link href="/" className="mb-6 flex justify-center">
-          <Logo className="h-14 w-auto" />
+          <Logo className="h-20 w-auto" />
         </Link>
         <p className="mb-2 px-3 text-[10px] font-bold uppercase tracking-[0.22em] text-ciruela-suave/70">Mi negocio</p>
         <nav className="flex flex-1 flex-col gap-1 overflow-y-auto">
@@ -111,11 +115,11 @@ export function Shell({ children }: { children: React.ReactNode }) {
         <header className="sticky top-0 z-30 border-b border-rosa-100/80 bg-[#fdf0f5]/85 backdrop-blur-lg">
           <div className="flex flex-wrap items-center gap-3 px-5 py-3 sm:px-8">
             <Link href="/" className="lg:hidden">
-              <Logo className="h-9 w-auto" />
+              <Logo className="h-11 w-auto" />
             </Link>
             <div className="hidden min-w-0 sm:block">
               <p className="text-lg font-bold leading-tight">
-                Hola, {store.sesion.nombre} <span aria-hidden>🐝💅☕</span>
+                Hola, {store.sesion.nombre}
               </p>
               <p className="text-xs capitalize text-ciruela-suave">
                 {fecha} · <span className="font-bold text-rosa-500">{hora}</span>

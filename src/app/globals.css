@@ -68,12 +68,23 @@ body {
 }
 
 /* ---------- Tipografía ---------------------------------------------------- */
-.script {
-  font-family: var(--font-script);
-  font-weight: 400;
-  letter-spacing: 0;
+/* La caligráfica tiene trazos (P, C, y) que sobresalen de su caja; con un
+   line-height apretado y degradado con background-clip se recortaban. El
+   padding amplía el área pintada y el margen negativo lo compensa. */
+@layer components {
+  .script {
+    font-family: var(--font-script);
+    font-weight: 400;
+    letter-spacing: 0;
+    display: inline-block;
+    line-height: 1.2;
+    padding: 0.3em 0.24em 0.18em 0.14em;
+    margin: -0.3em -0.24em -0.18em -0.14em;
+  }
 }
 .texto-oro {
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
   background: var(--oro);
   -webkit-background-clip: text;
   background-clip: text;
@@ -454,3 +465,248 @@ textarea.campo {
   border: 1px solid #ffd0e1 !important;
   box-shadow: var(--sombra-suave);
 }
+
+/* ---------- Preloader ------------------------------------------------------ */
+html[data-pre="off"] .preloader {
+  display: none;
+}
+.preloader {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: grid;
+  place-items: center;
+  background: radial-gradient(circle at 50% 42%, #fff 0%, #ffe8f0 45%, #fdd3e3 100%);
+  transition: opacity 0.6s ease, transform 0.6s cubic-bezier(0.7, 0, 0.3, 1), clip-path 0.65s cubic-bezier(0.7, 0, 0.3, 1);
+  clip-path: circle(150% at 50% 45%);
+}
+.preloader.is-saliendo {
+  opacity: 0;
+  clip-path: circle(0% at 50% 45%);
+}
+.preloader-panal {
+  position: absolute;
+  inset: 0;
+  opacity: 0.6;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='56' height='97' viewBox='0 0 56 97'%3E%3Cpath d='M28 0l28 16.2v32.4L28 64.8 0 48.6V16.2zM28 64.8l28 16.2M28 64.8L0 81' fill='none' stroke='%23d9a943' stroke-opacity='0.25' stroke-width='1.2'/%3E%3C/svg%3E");
+  background-size: 56px 97px;
+  mask-image: radial-gradient(circle at 50% 45%, black 0%, transparent 70%);
+}
+.pre-halo {
+  position: relative;
+  display: grid;
+  place-items: center;
+  animation: pre-flotar 2.4s ease-in-out infinite;
+}
+.pre-halo::before {
+  content: "";
+  position: absolute;
+  inset: 12%;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(246, 221, 150, 0.7), transparent 70%);
+  filter: blur(10px);
+  animation: pre-pulso 1.8s ease-in-out infinite;
+}
+.preloader .ab-hex {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  animation: pre-trazo 1.1s cubic-bezier(0.6, 0, 0.3, 1) forwards;
+}
+.preloader .ab-hex-2 {
+  animation-delay: 0.25s;
+}
+.preloader .ab-cuerpo {
+  transform-origin: 60px 64px;
+  transform: scale(0);
+  animation: pre-pop 0.6s cubic-bezier(0.3, 1.6, 0.5, 1) 0.75s forwards;
+}
+.pre-texto {
+  opacity: 0;
+  animation: entrar 0.6s ease 1s forwards;
+}
+.pre-script {
+  background: var(--rosa-grad);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  padding: 0 0.15em 0.1em;
+}
+.pre-barra {
+  width: 180px;
+  height: 8px;
+  border-radius: 999px;
+  background: rgba(236, 90, 145, 0.15);
+  overflow: hidden;
+}
+.pre-barra > span {
+  display: block;
+  height: 100%;
+  width: 0;
+  border-radius: inherit;
+  background: var(--oro);
+  animation: pre-llenar 1.8s cubic-bezier(0.5, 0, 0.2, 1) 0.2s forwards;
+}
+/* Alas que aletean (preloader y cualquier abeja con .abeja-viva) */
+.abeja-viva .ab-ala-i {
+  transform-origin: 57px 55px;
+  animation: aleteo-i 0.18s ease-in-out infinite alternate;
+}
+.abeja-viva .ab-ala-d {
+  transform-origin: 63px 55px;
+  animation: aleteo-d 0.18s ease-in-out infinite alternate;
+}
+@keyframes aleteo-i { from { transform: rotate(0deg); } to { transform: rotate(-16deg) scaleY(0.85); } }
+@keyframes aleteo-d { from { transform: rotate(0deg); } to { transform: rotate(16deg) scaleY(0.85); } }
+@keyframes pre-trazo { to { stroke-dashoffset: 0; } }
+@keyframes pre-pop { to { transform: scale(1); } }
+@keyframes pre-llenar { to { width: 100%; } }
+@keyframes pre-flotar { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-8px); } }
+@keyframes pre-pulso { 0%, 100% { opacity: 0.6; transform: scale(0.9); } 50% { opacity: 1; transform: scale(1.08); } }
+@media (prefers-reduced-motion: reduce) {
+  .preloader .ab-hex { stroke-dashoffset: 0; }
+  .preloader .ab-cuerpo { transform: none; }
+  .pre-texto { opacity: 1; }
+  .pre-barra > span { width: 100%; }
+}
+
+/* ---------- Fotos en hexágono --------------------------------------------- */
+.hex-foto {
+  position: relative;
+  clip-path: var(--hex);
+  overflow: hidden;
+}
+.hex-foto img {
+  transition: transform 0.6s ease;
+}
+.hex-foto:hover img,
+.group:hover .hex-foto img {
+  transform: scale(1.06);
+}
+
+/* ---------- Tarjeta de fidelidad ------------------------------------------- */
+.tarjeta-cb {
+  position: relative;
+  overflow: hidden;
+  border-radius: 1.75rem;
+  color: white;
+  background:
+    radial-gradient(circle at 85% 10%, rgba(246, 221, 150, 0.35), transparent 40%),
+    linear-gradient(140deg, #5e1732 0%, #8c2149 45%, #d93d78 100%);
+  box-shadow: 0 30px 60px -25px rgba(94, 23, 50, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.2);
+}
+.tarjeta-cb::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='56' height='97' viewBox='0 0 56 97'%3E%3Cpath d='M28 0l28 16.2v32.4L28 64.8 0 48.6V16.2zM28 64.8l28 16.2M28 64.8L0 81' fill='none' stroke='%23f6dd96' stroke-opacity='0.14' stroke-width='1.2'/%3E%3C/svg%3E");
+  background-size: 42px 73px;
+  pointer-events: none;
+}
+.sello {
+  display: grid;
+  place-items: center;
+  clip-path: var(--hex);
+  aspect-ratio: 1.12;
+  background: rgba(255, 255, 255, 0.12);
+  color: rgba(255, 255, 255, 0.55);
+  transition: transform 0.3s;
+}
+.sello.is-on {
+  background: var(--oro);
+  color: #5e1732;
+  animation: sellar 0.5s cubic-bezier(0.3, 1.6, 0.5, 1) both;
+}
+.sello.is-premio {
+  background: white;
+  color: var(--color-rosa-600);
+}
+@keyframes sellar { from { transform: scale(0.4) rotate(-20deg); } to { transform: none; } }
+
+/* Pase de cita con perforación */
+.pase {
+  position: relative;
+  background: white;
+  border-radius: 1.75rem;
+  box-shadow: var(--sombra);
+}
+.pase-corte {
+  position: relative;
+  border-top: 2px dashed var(--color-rosa-200);
+}
+.pase-corte::before,
+.pase-corte::after {
+  content: "";
+  position: absolute;
+  top: -14px;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: var(--bg);
+}
+.pase-corte::before { left: -13px; }
+.pase-corte::after { right: -13px; }
+
+/* Visor del escáner */
+.visor {
+  position: relative;
+  overflow: hidden;
+  border-radius: 1.75rem;
+  background: #2a1320;
+  aspect-ratio: 1;
+}
+.visor-marco {
+  position: absolute;
+  inset: 16%;
+  border-radius: 1.5rem;
+  box-shadow: 0 0 0 999px rgba(42, 19, 32, 0.45);
+  outline: 3px solid rgba(246, 221, 150, 0.9);
+}
+.visor-linea {
+  position: absolute;
+  left: 18%;
+  right: 18%;
+  height: 2px;
+  background: linear-gradient(90deg, transparent, #f6dd96, transparent);
+  animation: escanear 2.2s ease-in-out infinite;
+}
+@keyframes escanear { 0%, 100% { top: 18%; } 50% { top: 82%; } }
+
+/* ---------- Revelado al hacer scroll ----------------------------------------- */
+.revelar {
+  opacity: 0;
+  transform: translateY(26px);
+  transition: opacity 0.8s cubic-bezier(0.2, 0.7, 0.2, 1), transform 0.8s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+.revelar.is-visible {
+  opacity: 1;
+  transform: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .revelar { opacity: 1; transform: none; }
+}
+
+/* Abeja que vuela en el hero siguiendo una curva */
+.abeja-vuelo {
+  position: absolute;
+  animation: vuelo 14s ease-in-out infinite;
+  filter: drop-shadow(0 8px 12px rgba(140, 33, 73, 0.25));
+}
+@keyframes vuelo {
+  0% { transform: translate(0, 0) rotate(-6deg); }
+  25% { transform: translate(-60px, -40px) rotate(4deg); }
+  50% { transform: translate(-20px, -90px) rotate(-8deg); }
+  75% { transform: translate(40px, -30px) rotate(6deg); }
+  100% { transform: translate(0, 0) rotate(-6deg); }
+}
+
+/* Cinta de marcas que se desplaza */
+.cinta {
+  display: flex;
+  width: max-content;
+  animation: cinta 28s linear infinite;
+}
+@keyframes cinta { to { transform: translateX(-50%); } }
+
+.foto-zoom img { transition: transform 0.8s cubic-bezier(0.2, 0.7, 0.2, 1); }
+.foto-zoom:hover img { transform: scale(1.07); }
+@keyframes aparecer { from { opacity: 0; } to { opacity: 1; } }

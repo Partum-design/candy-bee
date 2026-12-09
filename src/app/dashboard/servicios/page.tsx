@@ -5,6 +5,7 @@ import { Clock, Layers, Pencil, Plus, Search, Sparkles, Tag, Trash2 } from "luci
 import { CATEGORIAS, formatoDuracion, mxn, precioTexto, type Categoria, type Servicio, type SucursalId } from "@/lib/catalogo";
 import { acciones, nuevoId, porSucursal, useStore } from "@/lib/store";
 import { Campo, Encabezado, Kpi, Modal, SucursalPill } from "@/components/panel/ui";
+import { IconoCategoria } from "@/components/marca";
 
 export default function ServiciosPage() {
   const store = useStore()!;
@@ -55,7 +56,7 @@ export default function ServiciosPage() {
             <button className={`chip ${cat === "todas" ? "is-on" : ""}`} onClick={() => setCat("todas")}>Todas</button>
             {CATEGORIAS.filter((c) => base.some((s) => s.categoria === c.id)).map((c) => (
               <button key={c.id} className={`chip ${cat === c.id ? "is-on" : ""}`} onClick={() => setCat(c.id)}>
-                {c.emoji} {c.id} <span className="opacity-60">{base.filter((s) => s.categoria === c.id).length}</span>
+                <IconoCategoria categoria={c.id} className="h-3.5 w-3.5" /> {c.id} <span className="opacity-60">{base.filter((s) => s.categoria === c.id).length}</span>
               </button>
             ))}
           </div>
@@ -66,7 +67,7 @@ export default function ServiciosPage() {
         {grupos.map((g) => (
           <section key={g.id}>
             <div className="mb-3 flex items-center gap-3">
-              <span className={`hex grid h-10 w-11 place-items-center text-lg tono-${g.tono}`}>{g.emoji}</span>
+              <span className={`hex grid h-10 w-11 place-items-center text-rosa-700 tono-${g.tono}`}><IconoCategoria categoria={g.id} className="h-5 w-5" /></span>
               <h2 className="text-lg font-bold">{g.id}</h2>
               <span className="text-xs font-bold text-ciruela-suave">{g.resumen}</span>
             </div>
@@ -119,7 +120,7 @@ function EditarServicio({ servicio, onCerrar }: { servicio: Servicio; onCerrar: 
         <Campo label="Nombre" className="sm:col-span-2"><input className="campo" value={f.nombre} onChange={(e) => setF({ ...f, nombre: e.target.value })} /></Campo>
         <Campo label="Categoría">
           <select className="campo" value={f.categoria} onChange={(e) => setF({ ...f, categoria: e.target.value as Categoria })}>
-            {CATEGORIAS.map((c) => <option key={c.id} value={c.id}>{c.emoji} {c.id}</option>)}
+            {CATEGORIAS.map((c) => <option key={c.id} value={c.id}>{c.id}</option>)}
           </select>
         </Campo>
         <Campo label="Sucursal">

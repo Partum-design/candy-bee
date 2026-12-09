@@ -5,6 +5,7 @@ import { Award, CalendarCheck, Percent, Plus, UserRoundCog, Wallet } from "lucid
 import { CATEGORIAS, mxn, type Categoria } from "@/lib/catalogo";
 import { acciones, nuevoId, porSucursal, useStore, type Especialista } from "@/lib/store";
 import { AvatarHex, Campo, Encabezado, Kpi, Modal, SucursalPill } from "@/components/panel/ui";
+import { IconoCategoria } from "@/components/marca";
 
 const TONOS: Especialista["tono"][] = ["rosa", "lila", "durazno", "menta", "miel", "cielo"];
 
@@ -65,7 +66,7 @@ export default function EquipoPage() {
             </div>
             <div className="relative mt-5 flex flex-wrap gap-1.5">
               {e.categorias.map((c) => (
-                <span key={c} className="pill bg-rosa-50 text-rosa-700">{CATEGORIAS.find((x) => x.id === c)?.emoji} {c}</span>
+                <span key={c} className="pill bg-rosa-50 text-rosa-700"><IconoCategoria categoria={c} className="h-3 w-3" /> {c}</span>
               ))}
             </div>
             <div className="relative mt-5 grid grid-cols-3 gap-2 text-center">
@@ -108,7 +109,7 @@ function EditarEspecialista({ p, onCerrar }: { p: Especialista; onCerrar: () => 
           <p className="etiqueta">Especialidades</p>
           <div className="flex flex-wrap gap-2">
             {CATEGORIAS.map((c) => (
-              <button key={c.id} type="button" className={`chip ${f.categorias.includes(c.id) ? "is-on" : ""}`} onClick={() => toggle(c.id)}>{c.emoji} {c.id}</button>
+              <button key={c.id} type="button" className={`chip ${f.categorias.includes(c.id) ? "is-on" : ""}`} onClick={() => toggle(c.id)}><IconoCategoria categoria={c.id} className="h-3.5 w-3.5" /> {c.id}</button>
             ))}
           </div>
         </div>

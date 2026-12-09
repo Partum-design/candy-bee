@@ -27,7 +27,7 @@ export default function LoginPage() {
           <ArrowLeft className="h-4 w-4" /> Volver al sitio
         </Link>
         <div className="relative">
-          <Logo className="w-80" />
+          <Logo variante="oro" className="w-full max-w-[440px]" />
           <p className="mt-10 max-w-md text-3xl font-bold leading-snug">
             El panal de tu negocio, <span className="script texto-oro text-5xl">en un solo lugar</span>
           </p>
@@ -42,7 +42,7 @@ export default function LoginPage() {
       <section className="panal-bg relative flex items-center justify-center px-5 py-12">
         <div className="card anim-in w-full max-w-md p-8 sm:p-10">
           <div className="mb-8 flex flex-col items-center text-center">
-            <Logo className="h-16 w-auto lg:hidden" />
+            <Logo className="h-24 w-auto lg:hidden" />
             <HexIcon tono="solido" size={58} className="mt-4 lg:mt-0">
               <Lock className="h-6 w-6" />
             </HexIcon>

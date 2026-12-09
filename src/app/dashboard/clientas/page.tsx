@@ -1,7 +1,9 @@
 "use client";
 
+import Link from "next/link";
 import { useMemo, useState } from "react";
-import { Cake, Gift, Heart, Mail, Phone, Plus, Search, UserRound } from "lucide-react";
+import { Cake, Gift, Heart, Mail, Phone, Plus, QrCode, Search, Star, UserRound } from "lucide-react";
+import { tarjetaDe } from "@/lib/lealtad";
 import { mxn, type SucursalId } from "@/lib/catalogo";
 import { acciones, porSucursal, useStore, type Clienta } from "@/lib/store";
 import { AvatarHex, Barra, Campo, Encabezado, EstadoPill, Kpi, Modal, SucursalPill, Tarjeta } from "@/components/panel/ui";
@@ -14,7 +16,7 @@ export default function ClientasPage() {
   const store = useStore()!;
   const [q, setQ] = useState("");
   const [seg, setSeg] = useState<Segmento>("todas");
-  const [sel, setSel] = useState<string | null>(null);
+  const [sel, setSel] = useState<string | null>(() => (typeof window !== "undefined" ? new URLSearchParams(window.location.search).get("id") : null));
   const [editar, setEditar] = useState<Clienta | null>(null);
 
   const filas = useMemo(() => {
@@ -82,11 +84,11 @@ export default function ClientasPage() {
           <div className="scroll-x mb-4 flex gap-2 pb-1">
             {([
               ["todas", "Todas"],
-              ["VIP", "👑 VIP"],
-              ["Frecuente", "💕 Frecuentes"],
-              ["Nueva", "🌱 Nuevas"],
+              ["VIP", "VIP"],
+              ["Frecuente", "Frecuentes"],
+              ["Nueva", "Nuevas"],
               ["riesgo", "⏳ En riesgo"],
-              ["cumple", "🎂 Cumpleañeras"],
+              ["cumple", "Cumpleañeras"],
             ] as [Segmento, string][]).map(([k, l]) => (
               <button key={k} className={`chip ${seg === k ? "is-on" : ""}`} onClick={() => setSeg(k)}>{l}</button>
             ))}
@@ -147,19 +149,38 @@ export default function ClientasPage() {
               <div className="rounded-2xl bg-miel-100/70 p-3"><p className="text-lg font-bold">{mxn.format(actual.gasto)}</p><p className="text-[10px] font-bold uppercase text-ciruela-suave">Gasto</p></div>
               <div className="rounded-2xl bg-lila p-3"><p className="text-lg font-bold">{actual.cumple ? actual.cumple.split("-").reverse().join("/") : "—"}</p><p className="text-[10px] font-bold uppercase text-ciruela-suave">Cumple</p></div>
             </div>
-            <div className="mt-4">
-              <div className="mb-1 flex justify-between text-xs font-bold">
-                <span>Programa de lealtad</span>
-                <span className="text-rosa-600">{actual.visitas % store.config.lealtadVisitas}/{store.config.lealtadVisitas}</span>
-              </div>
-              <Barra valor={(actual.visitas % store.config.lealtadVisitas) / store.config.lealtadVisitas} color="var(--oro)" />
-              <p className="mt-1 text-[11px] text-ciruela-suave">Al completar gana {store.config.lealtadDescuento}% de descuento.</p>
-            </div>
+            {(() => {
+              const t = tarjetaDe(store, actual);
+              return (
+                <div className="mt-4 rounded-3xl border border-rosa-100 p-4">
+                  <div className="mb-2 flex items-center justify-between text-xs font-bold">
+                    <span className="flex items-center gap-1.5"><Star className="h-3.5 w-3.5 text-miel-400" /> Tarjeta {t.codigo}</span>
+                    <span className="text-rosa-600">{t.progreso}/{t.N} sellos</span>
+                  </div>
+                  <div className="grid gap-1" style={{ gridTemplateColumns: `repeat(${Math.min(t.N, 12)}, minmax(0,1fr))` }}>
+                    {Array.from({ length: t.N }, (_, i) => (
+                      <span key={i} className="hex grid aspect-[1.12] place-items-center" style={{ background: i < t.progreso ? "var(--oro)" : i === t.N - 1 ? "#ffd0e1" : "#ffe8f0", color: "#b52a5f" }}>
+                        {i === t.N - 1 && <Gift className="h-3 w-3" />}
+                      </span>
+                    ))}
+                  </div>
+                  <p className="mt-2 text-[11px] text-ciruela-suave">
+                    {t.disponibles > 0 ? `${t.disponibles} premio(s) por canjear: ${t.premio}.` : `Le faltan ${t.faltan} visitas para ${store.config.lealtadDescuento}% de descuento.`} Nivel {t.nivel.nombre}.
+                  </p>
+                  <div className="mt-3 flex flex-wrap gap-2">
+                    {t.disponibles > 0 && (
+                      <button onClick={() => acciones.canjearPremio(actual.id, t.premio)} className="btn-oro px-3 py-1.5 text-[11px]"><Gift className="h-3.5 w-3.5" /> Canjear premio</button>
+                    )}
+                    <Link href={`/tarjeta?c=${actual.id}`} target="_blank" className="btn-blanco px-3 py-1.5 text-[11px]"><QrCode className="h-3.5 w-3.5" /> Ver tarjeta digital</Link>
+                  </div>
+                </div>
+              );
+            })()}
             <div className="mt-4 space-y-2 text-sm">
               <p className="flex items-center gap-2"><Phone className="h-4 w-4 text-rosa-400" /> {actual.telefono}</p>
               <p className="flex items-center gap-2"><Mail className="h-4 w-4 text-rosa-400" /> {actual.correo}</p>
               {actual.fav && <p className="flex items-center gap-2"><Heart className="h-4 w-4 text-rosa-400" /> Favorito: <b>{actual.fav}</b></p>}
-              {actual.notas && <p className="rounded-2xl bg-miel-100/60 p-3 text-xs">📝 {actual.notas}</p>}
+              {actual.notas && <p className="rounded-2xl bg-miel-100/60 p-3 text-xs">{actual.notas}</p>}
             </div>
             <div className="mt-4 flex gap-2">
               <a href={`https://wa.me/52${actual.telefono.replace(/\D/g, "")}`} target="_blank" rel="noopener noreferrer" className="btn-rosa flex-1 py-2.5 text-xs">

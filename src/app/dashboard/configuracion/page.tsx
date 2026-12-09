@@ -58,7 +58,7 @@ export default function ConfiguracionPage() {
           <div className="mt-4 flex items-center gap-2">
             {Array.from({ length: Math.min(12, f.lealtadVisitas) }, (_, i) => (
               <span key={i} className="hex grid h-8 w-9 place-items-center text-[10px] font-bold" style={{ background: i === f.lealtadVisitas - 1 ? "var(--oro)" : "#ffe8f0", color: "#b52a5f" }}>
-                {i === f.lealtadVisitas - 1 ? "🎁" : i + 1}
+                {i === f.lealtadVisitas - 1 ? <Gift className="h-3.5 w-3.5" /> : i + 1}
               </span>
             ))}
           </div>

@@ -7,7 +7,7 @@ import { AlertTriangle, CalendarCheck, CalendarClock, Crown, Heart, Receipt, Spa
 import { CATEGORIAS, SUCURSALES, mxn } from "@/lib/catalogo";
 import { porSucursal, useStore } from "@/lib/store";
 import { AvatarHex, Barra, EstadoPill, Kpi, MiniKpi, SucursalPill, Tarjeta } from "@/components/panel/ui";
-import { HexBee, Logo } from "@/components/marca";
+import { HexBee, IconoCategoria, Logo } from "@/components/marca";
 
 const mismoDia = (a: Date, b: Date) => a.toDateString() === b.toDateString();
 
@@ -102,7 +102,7 @@ export default function PanelPage() {
           <div className="panal-bg-oro brillo relative overflow-hidden rounded-[1.75rem] bg-gradient-to-br from-rosa-500 via-rosa-600 to-rosa-800 p-6 text-white shadow-xl">
             <div className="flex items-start justify-between">
               <span className="hex h-8 w-10" style={{ background: "var(--oro)" }} />
-              <Logo className="h-9 w-auto opacity-95" />
+              <Logo variante="blanco" className="h-12 w-auto opacity-95" />
             </div>
             <p className="mt-6 text-xs font-bold uppercase tracking-[0.2em] text-white/70">Ingresos del mes</p>
             <p className="mt-1 text-4xl font-bold tabular-nums">{mxn.format(d.ingresosMes)}</p>
@@ -150,7 +150,7 @@ export default function PanelPage() {
         <div className="grid grid-cols-3 gap-3 sm:grid-cols-4 lg:grid-cols-6 xl:grid-cols-9">
           <MiniKpi tono="rosa" icono={<Wallet className="h-4 w-4" />} valor={mxn.format(d.anticipos)} label="Anticipos" />
           {d.porCat.slice(0, 8).map((c, i) => (
-            <MiniKpi key={c.id} tono={tonos[(i + 1) % tonos.length]} icono={<span className="text-base">{c.emoji}</span>} valor={mxn.format(c.total)} label={c.id} />
+            <MiniKpi key={c.id} tono={tonos[(i + 1) % tonos.length]} icono={<IconoCategoria categoria={c.id} className="h-4 w-4" />} valor={mxn.format(c.total)} label={c.id} />
           ))}
         </div>
       </Tarjeta>
@@ -270,7 +270,7 @@ export default function PanelPage() {
               {bajos.length > 4 && (
                 <Link href="/dashboard/inventario" className="block text-xs font-bold text-rosa-600">+{bajos.length - 4} productos más por reponer →</Link>
               )}
-              {!bajos.length && <li className="text-ciruela-suave">Inventario en orden 🐝</li>}
+              {!bajos.length && <li className="text-ciruela-suave">Inventario en orden</li>}
             </ul>
           </Tarjeta>
         </div>

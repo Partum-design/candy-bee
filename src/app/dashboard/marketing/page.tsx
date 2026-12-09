@@ -29,9 +29,9 @@ export default function MarketingPage() {
   }, [store]);
 
   const plantillas = [
-    { id: "regreso", icono: <MessageCircleHeart className="h-4 w-4" />, titulo: "Te extrañamos", publico: `${d.riesgo.length} clientas sin visita en +45 días`, texto: `¡Hola, linda! 💕 Hace tiempo no te vemos por CandyBee. Agenda esta semana y consiéntete: ${NEGOCIO.agenda} 🐝` },
-    { id: "cumple", icono: <Cake className="h-4 w-4" />, titulo: "Feliz cumpleaños", publico: `${d.cumple.length} cumpleañeras este mes`, texto: "¡Feliz cumple! 🎂 Celébrate con nuestro Day Spa de Cumpleaños (1 h 30 min) en CandyBee Spa. ¡Ponte linda para ti! 💖" },
-    { id: "combo", icono: <Megaphone className="h-4 w-4" />, titulo: "Combo consentida", publico: "Todas las clientas de Studio", texto: "💅 Combo Mani + Pedi + Calcio + Gelish en CandyBee Studio, Roma Sur. Escríbenos para apartar tu lugar ✨" },
+    { id: "regreso", icono: <MessageCircleHeart className="h-4 w-4" />, titulo: "Te extrañamos", publico: `${d.riesgo.length} clientas sin visita en +45 días`, texto: `¡Hola, linda! Hace tiempo no te vemos por CandyBee. Agenda esta semana y consiéntete: ${NEGOCIO.agenda}` },
+    { id: "cumple", icono: <Cake className="h-4 w-4" />, titulo: "Feliz cumpleaños", publico: `${d.cumple.length} cumpleañeras este mes`, texto: "¡Feliz cumple! Celébrate con nuestro Day Spa de Cumpleaños (1 h 30 min) en CandyBee Spa. ¡Ponte linda para ti!" },
+    { id: "combo", icono: <Megaphone className="h-4 w-4" />, titulo: "Combo consentida", publico: "Todas las clientas de Studio", texto: "Combo Mani + Pedi + Calcio + Gelish en CandyBee Studio, Roma Sur. Escríbenos para apartar tu lugar." },
   ];
 
   const copiar = (id: string, t: string) => {

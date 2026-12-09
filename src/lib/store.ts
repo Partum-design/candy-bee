@@ -12,7 +12,15 @@ import { SERVICIOS, type Categoria, type Servicio, type SucursalId } from "./cat
 // ============================================================================
 
 export type EstadoCita = "pendiente" | "confirmada" | "completada" | "cancelada" | "no-asistio";
-export type MetodoPago = "tarjeta" | "efectivo" | "transferencia";
+export type MetodoPago = "tarjeta" | "efectivo" | "transferencia" | "mercadopago";
+export type ProveedorPago = "stripe" | "mercadopago" | "sucursal" | "demo";
+
+export type Pago = {
+  proveedor: ProveedorPago;
+  estado: "pagado" | "pendiente";
+  referencia?: string;
+  fecha?: string;
+};
 
 export type Cita = {
   id: string;
@@ -31,6 +39,12 @@ export type Cita = {
   metodo: MetodoPago;
   notas?: string;
   origen: "web" | "whatsapp" | "agendapro" | "mostrador";
+  /** Pago del anticipo en línea (Stripe / Mercado Pago). */
+  pago?: Pago;
+  /** La clienta confirmó su asistencia desde su pase digital. */
+  confirmadaPorClienta?: boolean;
+  /** Hora en que recepción escaneó el QR del pase (llegada). */
+  checkin?: string;
 };
 
 export type Clienta = {
@@ -43,6 +57,8 @@ export type Clienta = {
   cumple: string; // MM-DD
   notas: string;
   etiquetas: string[];
+  /** Premios de la tarjeta de fidelidad ya canjeados. */
+  canjes?: { fecha: string; premio: string }[];
 };
 
 export type Especialista = {
@@ -95,6 +111,8 @@ export type Config = {
   politicaCancelacion: string;
   lealtadVisitas: number;
   lealtadDescuento: number;
+  /** Sello de regalo al registrarse en la tarjeta digital. */
+  lealtadSelloBienvenida: boolean;
 };
 
 export type Sesion = { nombre: string; correo: string; rol: "admin" | "recepcion" };
@@ -113,8 +131,8 @@ export type Estado = {
   filtroSucursal: SucursalId | "todas";
 };
 
-const CLAVE = "candybee-demo-v1";
-const VERSION = 1;
+const CLAVE = "candybee-demo-v2";
+const VERSION = 2;
 
 // ---------- Semilla determinista ------------------------------------------
 function rng(seed: number) {
@@ -296,10 +314,11 @@ function semilla(): Estado {
     config: {
       anticipo: 100,
       recordatorioHoras: 24,
-      mensajeBienvenida: "¡Hola, linda! 💕 Te esperamos con mucho cariño en CandyBee.",
+      mensajeBienvenida: "¡Hola, linda! Te esperamos con mucho cariño en CandyBee.",
       politicaCancelacion: "Por definir con el negocio: el sitio actual no publica política de cancelación ni de reembolso del anticipo.",
       lealtadVisitas: 8,
       lealtadDescuento: 15,
+      lealtadSelloBienvenida: true,
     },
     sesion: null,
     filtroSucursal: "todas",
@@ -376,6 +395,29 @@ export const acciones = {
   },
   estadoCita: (id: string, estadoCita: EstadoCita) =>
     set((e) => ({ ...e, citas: e.citas.map((c) => (c.id === id ? { ...c, estado: estadoCita } : c)) })),
+  /** La clienta confirma desde su pase digital. */
+  confirmarAsistencia: (id: string) =>
+    set((e) => ({
+      ...e,
+      citas: e.citas.map((c) => (c.id === id && c.estado === "pendiente" ? { ...c, estado: "confirmada", confirmadaPorClienta: true } : c.id === id ? { ...c, confirmadaPorClienta: true } : c)),
+    })),
+  /** Recepción escanea el QR del pase: registra la llegada y suma el sello. */
+  checkIn: (id: string) =>
+    set((e) => ({
+      ...e,
+      citas: e.citas.map((c) => (c.id === id ? { ...c, estado: "completada", checkin: new Date().toISOString() } : c)),
+    })),
+  registrarPago: (id: string, pago: Pago) =>
+    set((e) => ({ ...e, citas: e.citas.map((c) => (c.id === id ? { ...c, pago } : c)) })),
+
+  // Fidelidad
+  canjearPremio: (clientaId: string, premio: string) =>
+    set((e) => ({
+      ...e,
+      clientas: e.clientas.map((c) =>
+        c.id === clientaId ? { ...c, canjes: [...(c.canjes ?? []), { fecha: new Date().toISOString(), premio }] } : c,
+      ),
+    })),
 
   // Clientas
   guardarClienta: (c: Clienta) =>

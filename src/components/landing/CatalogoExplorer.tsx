@@ -5,6 +5,7 @@ import { useMemo, useState } from "react";
 import { Clock, Search, Sparkles } from "lucide-react";
 import { CATEGORIAS, SERVICIOS, formatoDuracion, precioTexto, type Categoria, type SucursalId } from "@/lib/catalogo";
 import { useStore } from "@/lib/store";
+import { IconoCategoria } from "@/components/marca";
 
 // Catálogo público. Lee del almacén (para que los cambios hechos en el panel
 // se vean aquí) y cae al catálogo original mientras hidrata.
@@ -58,7 +59,7 @@ export function CatalogoExplorer() {
         </button>
         {disponibles.map((c) => (
           <button key={c.id} className={`chip ${categoria === c.id ? "is-on" : ""}`} onClick={() => setCategoria(c.id)}>
-            <span>{c.emoji}</span> {c.id}
+            <IconoCategoria categoria={c.id} className="h-3.5 w-3.5" /> {c.id}
           </button>
         ))}
       </div>
@@ -66,8 +67,8 @@ export function CatalogoExplorer() {
       <div className="grid gap-3 md:grid-cols-2">
         {lista.map((s) => (
           <div key={s.id} className="group flex items-start gap-4 rounded-3xl border border-rosa-100 bg-rosa-50/40 p-4 transition-colors hover:border-rosa-200 hover:bg-white">
-            <span className="hex mt-0.5 grid h-10 w-11 shrink-0 place-items-center bg-white text-lg shadow-sm">
-              {CATEGORIAS.find((c) => c.id === s.categoria)?.emoji}
+            <span className="hex mt-0.5 grid h-10 w-11 shrink-0 place-items-center bg-white text-rosa-600 shadow-sm">
+              <IconoCategoria categoria={s.categoria} className="h-4 w-4" />
             </span>
             <div className="min-w-0 flex-1">
               <div className="flex items-start justify-between gap-3">
