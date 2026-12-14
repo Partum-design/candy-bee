@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { Suspense, useMemo, useState } from "react";
 import { useSearchParams } from "next/navigation";
-import { ArrowLeft, Check, ChevronLeft, ChevronRight, Clock, CreditCard, Heart, Lock, MapPin, ShieldCheck, Store } from "lucide-react";
+import { ArrowLeft, CalendarDays, Check, ChevronLeft, ChevronRight, Clock, CreditCard, Heart, Lock, MapPin, ShieldCheck, Store } from "lucide-react";
 import {
   CATEGORIAS,
   SUCURSALES,
@@ -21,6 +21,120 @@ import { AmexMark, MastercardMark, MercadoPagoMark, StripeMark, VisaMark } from 
 import { Simbolo, IconoCategoria, Logo, PanalFlotante } from "@/components/marca";
 
 const PASOS = ["Sucursal", "Servicio", "Fecha y hora", "Tus datos"];
+/** Cuántos días hacia adelante se puede reservar. */
+const DIAS_RESERVA = 60;
+const SEMANA = ["L", "M", "M", "J", "V", "S", "D"];
+const capitalizar = (t: string) => t.charAt(0).toUpperCase() + t.slice(1);
+
+/**
+ * Calendario mensual: semanas de lunes a domingo, navegación por mes y días
+ * fuera de rango o cerrados deshabilitados.
+ */
+function Calendario({
+  dia,
+  hasta,
+  cerrado,
+  onElegir,
+}: {
+  dia: Date | null;
+  hasta: number;
+  cerrado: (d: Date) => boolean;
+  onElegir: (d: Date) => void;
+}) {
+  const hoy = useMemo(() => {
+    const d = new Date();
+    d.setHours(0, 0, 0, 0);
+    return d;
+  }, []);
+  const limite = useMemo(() => {
+    const d = new Date(hoy);
+    d.setDate(d.getDate() + hasta - 1);
+    return d;
+  }, [hoy, hasta]);
+  const [mes, setMes] = useState(() => new Date(hoy.getFullYear(), hoy.getMonth(), 1));
+
+  const celdas = useMemo(() => {
+    const desfase = (mes.getDay() + 6) % 7; // lunes = 0
+    const total = new Date(mes.getFullYear(), mes.getMonth() + 1, 0).getDate();
+    return [
+      ...Array.from({ length: desfase }, () => null),
+      ...Array.from({ length: total }, (_, i) => new Date(mes.getFullYear(), mes.getMonth(), i + 1)),
+    ];
+  }, [mes]);
+
+  const puedeAtras = mes > new Date(hoy.getFullYear(), hoy.getMonth(), 1);
+  const puedeAdelante = new Date(mes.getFullYear(), mes.getMonth() + 1, 1) <= limite;
+  const mover = (n: number) => setMes(new Date(mes.getFullYear(), mes.getMonth() + n, 1));
+
+  return (
+    <div>
+      <div className="flex items-center justify-between">
+        <p className="text-lg font-bold">{capitalizar(mes.toLocaleDateString("es-MX", { month: "long", year: "numeric" }))}</p>
+        <div className="flex gap-1.5">
+          <button
+            type="button"
+            onClick={() => mover(-1)}
+            disabled={!puedeAtras}
+            aria-label="Mes anterior"
+            className="grid h-9 w-9 place-items-center rounded-full border border-rosa-100 text-ciruela transition-colors hover:bg-rosa-50 disabled:opacity-30"
+          >
+            <ChevronLeft className="h-4 w-4" />
+          </button>
+          <button
+            type="button"
+            onClick={() => mover(1)}
+            disabled={!puedeAdelante}
+            aria-label="Mes siguiente"
+            className="grid h-9 w-9 place-items-center rounded-full border border-rosa-100 text-ciruela transition-colors hover:bg-rosa-50 disabled:opacity-30"
+          >
+            <ChevronRight className="h-4 w-4" />
+          </button>
+        </div>
+      </div>
+
+      <div className="mt-5 grid grid-cols-7 gap-1 text-center">
+        {SEMANA.map((d, i) => (
+          <span key={i} className="pb-2 text-[11px] font-bold uppercase tracking-wider text-ciruela-suave">
+            {d}
+          </span>
+        ))}
+        {celdas.map((d, i) => {
+          if (!d) return <span key={`v${i}`} />;
+          const fuera = d < hoy || d > limite;
+          const sinServicio = !fuera && cerrado(d);
+          const activo = dia?.toDateString() === d.toDateString();
+          const esHoy = d.getTime() === hoy.getTime();
+          return (
+            <button
+              key={d.toISOString()}
+              type="button"
+              disabled={fuera || sinServicio}
+              onClick={() => onElegir(d)}
+              aria-pressed={activo}
+              aria-label={d.toLocaleDateString("es-MX", { weekday: "long", day: "numeric", month: "long" }) + (sinServicio ? ", cerrado" : "")}
+              className={`relative mx-auto grid aspect-square w-full max-w-[3rem] place-items-center rounded-full text-sm font-semibold tabular-nums transition-all ${
+                activo
+                  ? "bg-noche text-white shadow-md"
+                  : fuera
+                    ? "text-ciruela-suave/30"
+                    : sinServicio
+                      ? "text-ciruela-suave/40 line-through"
+                      : "text-ciruela hover:bg-rosa-50"
+              }`}
+            >
+              {d.getDate()}
+              {esHoy && !activo && <span className="absolute bottom-1.5 h-1 w-1 rounded-full bg-rosa-500" />}
+            </button>
+          );
+        })}
+      </div>
+      <p className="mt-4 flex items-center gap-4 text-[11px] text-ciruela-suave">
+        <span className="flex items-center gap-1.5"><span className="h-1 w-1 rounded-full bg-rosa-500" /> Hoy</span>
+        <span className="flex items-center gap-1.5"><span className="line-through">00</span> Sucursal cerrada</span>
+      </p>
+    </div>
+  );
+}
 
 export default function ReservarPage() {
   return (
@@ -51,16 +165,6 @@ function Reserva() {
   const servicios = store?.servicios.filter((s) => s.activo && s.sucursal === sucursal) ?? [];
   const servicio = store?.servicios.find((s) => s.id === servicioId) ?? null;
   const anticipo = servicio && servicio.precio > 0 ? Math.min(store?.config.anticipo ?? 100, servicio.precio) : 0;
-
-  const dias = useMemo(() => {
-    const hoy = new Date();
-    hoy.setHours(0, 0, 0, 0);
-    return Array.from({ length: 21 }, (_, i) => {
-      const d = new Date(hoy);
-      d.setDate(d.getDate() + i);
-      return d;
-    });
-  }, []);
 
   const horarios = useMemo(() => {
     if (!dia || !sucursal || !servicio || !store) return [];
@@ -240,7 +344,7 @@ function Reserva() {
           ))}
         </ol>
 
-        <div className="mt-10 grid gap-6 lg:grid-cols-[1fr_340px]">
+        <div className="mt-10 grid gap-6 lg:grid-cols-[minmax(0,1fr)_340px]">
           <section className="card anim-in p-5 sm:p-8">
             {paso === 0 && (
               <div className="grid gap-4 sm:grid-cols-2">
@@ -307,53 +411,76 @@ function Reserva() {
 
             {paso === 2 && servicio && (
               <div>
-                <p className="mb-3 text-sm font-bold">Elige el día</p>
-                <div className="scroll-x -mx-1 flex gap-2 px-1 pb-3">
-                  {dias.map((d) => {
-                    const cerrado = !horarioDia(servicio.sucursal, d.getDay());
-                    const activo = dia?.toDateString() === d.toDateString();
-                    return (
-                      <button
-                        key={d.toISOString()}
-                        disabled={cerrado}
-                        onClick={() => {
-                          setDia(d);
-                          setHora(null);
-                        }}
-                        className={`flex w-16 shrink-0 flex-col items-center rounded-3xl border-2 py-3 transition-all disabled:opacity-35 ${
-                          activo ? "border-transparent text-white shadow-lg" : "border-rosa-100 bg-white hover:border-rosa-300"
-                        }`}
-                        style={activo ? { background: "var(--rosa-grad)" } : undefined}
-                      >
-                        <span className="text-[10px] font-bold uppercase">{d.toLocaleDateString("es-MX", { weekday: "short" })}</span>
-                        <span className="text-xl font-bold">{d.getDate()}</span>
-                        <span className="text-[10px]">{cerrado ? "cerrado" : d.toLocaleDateString("es-MX", { month: "short" })}</span>
-                      </button>
-                    );
-                  })}
+                <div className="grid gap-8 md:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)] md:gap-10">
+                  <Calendario
+                    dia={dia}
+                    hasta={DIAS_RESERVA}
+                    cerrado={(d) => !horarioDia(servicio.sucursal, d.getDay())}
+                    onElegir={(d) => {
+                      setDia(d);
+                      setHora(null);
+                    }}
+                  />
+
+                  <div className="md:border-l md:border-rosa-100 md:pl-10">
+                    {!dia ? (
+                      <div className="grid h-full min-h-[200px] place-items-center rounded-3xl border border-dashed border-rosa-200 p-6 text-center">
+                        <p className="text-sm text-ciruela-suave">
+                          <CalendarDays className="mx-auto mb-3 h-6 w-6 text-rosa-400" />
+                          Elige un día en el calendario para ver los horarios.
+                        </p>
+                      </div>
+                    ) : (
+                      <>
+                        <p className="text-xs font-bold uppercase tracking-[0.18em] text-rosa-600">Horarios</p>
+                        <p className="mt-1 text-lg font-bold">
+                          {capitalizar(dia.toLocaleDateString("es-MX", { weekday: "long", day: "numeric", month: "long" }))}
+                        </p>
+                        {!horarios.some((h) => h.libre) ? (
+                          <p className="mt-5 text-sm text-ciruela-suave">No quedan horarios este día. Prueba otro.</p>
+                        ) : (
+                          [
+                            { t: "Mañana", l: horarios.filter((h) => Number(h.h.slice(0, 2)) < 14) },
+                            { t: "Tarde", l: horarios.filter((h) => Number(h.h.slice(0, 2)) >= 14) },
+                          ]
+                            .filter((g) => g.l.length)
+                            .map((g) => (
+                              <div key={g.t} className="mt-5">
+                                <p className="mb-2 text-xs font-semibold text-ciruela-suave">{g.t}</p>
+                                <div className="grid grid-cols-3 gap-2 sm:grid-cols-4 md:grid-cols-3">
+                                  {g.l.map((h) => (
+                                    <button
+                                      key={h.h}
+                                      disabled={!h.libre}
+                                      onClick={() => setHora(h.h)}
+                                      className={`rounded-full border py-2.5 text-sm font-semibold tabular-nums transition-all disabled:cursor-not-allowed disabled:border-transparent disabled:bg-transparent disabled:text-ciruela-suave/40 disabled:line-through ${
+                                        hora === h.h
+                                          ? "border-noche bg-noche text-white shadow-md"
+                                          : "border-rosa-100 bg-white text-ciruela hover:border-rosa-300 hover:bg-rosa-50"
+                                      }`}
+                                    >
+                                      {h.h}
+                                    </button>
+                                  ))}
+                                </div>
+                              </div>
+                            ))
+                        )}
+                      </>
+                    )}
+                  </div>
                 </div>
-                {dia && (
-                  <>
-                    <p className="mb-3 mt-6 text-sm font-bold">Horarios disponibles</p>
-                    <div className="grid grid-cols-3 gap-2 sm:grid-cols-5">
-                      {horarios.map((h) => (
-                        <button
-                          key={h.h}
-                          disabled={!h.libre}
-                          onClick={() => setHora(h.h)}
-                          className={`hex py-3 text-sm font-bold transition-all disabled:opacity-30 ${
-                            hora === h.h ? "text-white" : "bg-rosa-50 text-rosa-700 hover:bg-rosa-100"
-                          }`}
-                          style={hora === h.h ? { background: "var(--rosa-grad)" } : undefined}
-                        >
-                          {h.h}
-                        </button>
-                      ))}
-                      {!horarios.some((h) => h.libre) && <p className="col-span-full text-sm text-ciruela-suave">No quedan horarios este día. Prueba otro.</p>}
-                    </div>
-                  </>
-                )}
-                <div className="mt-8 flex justify-end">
+                <div className="mt-8 flex items-center justify-between gap-4 border-t border-rosa-100 pt-6">
+                  <p className="text-sm text-ciruela-suave">
+                    {dia && hora ? (
+                      <>
+                        <span className="font-bold text-ciruela">{dia.toLocaleDateString("es-MX", { day: "numeric", month: "short" })}</span> a las{" "}
+                        <span className="font-bold text-ciruela">{hora}</span>
+                      </>
+                    ) : (
+                      "Elige día y hora"
+                    )}
+                  </p>
                   <button disabled={!hora} onClick={() => setPaso(3)} className="btn-rosa px-6 py-3 text-sm">
                     Continuar <ChevronRight className="h-4 w-4" />
                   </button>
