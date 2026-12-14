@@ -20,7 +20,7 @@ import { descargarIcs, folio, urlGoogleCalendar, urlOutlook, type DatosPase } fr
 import type { Cita } from "@/lib/store";
 import { CodigoQR } from "@/components/ui/CodigoQR";
 import { GoogleMark } from "@/components/pagos/Marcas";
-import { AbejaAmigable, WhatsAppIcon } from "@/components/marca";
+import { Simbolo, WhatsAppIcon } from "@/components/marca";
 
 const ESTADOS: Record<string, { t: string; c: string }> = {
   pendiente: { t: "Por confirmar", c: "bg-miel-100 text-miel-600" },
@@ -82,7 +82,7 @@ export function PaseCita({
             <p className="mt-1 text-2xl font-bold leading-tight">{datos.s}</p>
             <p className="mt-1 text-sm text-white/75">{datos.n}</p>
           </div>
-          <AbejaAmigable size={52} animada />
+          <Simbolo size={52} animada />
         </div>
         <div className="relative mt-5 grid grid-cols-3 gap-2 text-center">
           <Dato k="Día" v={inicio.toLocaleDateString("es-MX", { day: "numeric", month: "short" })} />

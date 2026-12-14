@@ -5,7 +5,7 @@ import { CalendarCheck, Clock, ExternalLink, MapPin, Sparkles, Store, Users, Wal
 import { mxn, SUCURSALES } from "@/lib/catalogo";
 import { useStore } from "@/lib/store";
 import { Barra, Encabezado } from "@/components/panel/ui";
-import { HexBee } from "@/components/marca";
+import { Simbolo } from "@/components/marca";
 
 export default function SucursalesPage() {
   const store = useStore()!;
@@ -36,7 +36,7 @@ export default function SucursalesPage() {
           return (
             <article key={s.id} className="card anim-in relative overflow-hidden">
               <div className={`panal-bg relative overflow-hidden p-7 ${i ? "tono-lila" : "tono-rosa"}`}>
-                <div className="absolute -right-6 -top-6 opacity-30"><HexBee size={170} /></div>
+                <div className="absolute -right-6 -top-6 opacity-30"><Simbolo size={170} /></div>
                 <p className="kicker relative">{s.colonia}</p>
                 <h2 className="relative mt-1 text-2xl font-bold">{s.nombre}</h2>
                 <p className="relative mt-1 max-w-sm text-sm text-ciruela-suave">{s.enfoque}</p>

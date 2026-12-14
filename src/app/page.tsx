@@ -1,339 +1,421 @@
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowRight, CalendarHeart, Clock, Crown, Heart, MapPin, Phone, QrCode, ShieldCheck, Sparkles, Mail, Gift, Scissors, Star } from "lucide-react";
+import { ArrowRight, ArrowUpRight, Clock, MapPin } from "lucide-react";
 import { CATEGORIAS, NEGOCIO, SERVICIOS, SUCURSALES, type Categoria } from "@/lib/catalogo";
 import { CatalogoExplorer } from "@/components/landing/CatalogoExplorer";
 import { SeccionLealtad } from "@/components/landing/SeccionLealtad";
-import { Revelar } from "@/components/ui/Revelar";
-import { AmexMark, GoogleMark, MastercardMark, MercadoPagoMark, StripeMark, VisaMark } from "@/components/pagos/Marcas";
-import {
-  AbejaAmigable,
-  FOTO_CATEGORIA,
-  FacebookIcon,
-  HexIcon,
-  IconoCategoria,
-  InstagramIcon,
-  Logo,
-  Marca,
-  PanalFlotante,
-  SeparadorPanal,
-  WhatsAppIcon,
-} from "@/components/marca";
+import { Cabecera } from "@/components/landing/Cabecera";
+import { Contador, Revelar, TituloAnimado, TrazoVuelo } from "@/components/ui/Revelar";
+import { AmexMark, MastercardMark, MercadoPagoMark, StripeMark, VisaMark } from "@/components/pagos/Marcas";
+import { FOTO_CATEGORIA, IconoCategoria, InstagramIcon, Logo, Marca, Simbolo, WhatsAppIcon } from "@/components/marca";
 
 const conteo = (cat: string) => SERVICIOS.filter((s) => s.categoria === cat).length;
 
 export default function Home() {
   return (
-    <main className="overflow-x-hidden">
-      {/* ---------------- Navegación ---------------- */}
-      <header className="sticky top-0 z-40 border-b border-rosa-100/80 bg-white/80 backdrop-blur-lg">
-        <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-5 py-2">
-          <Link href="/" className="flex items-center" aria-label="Inicio">
-            <Logo className="h-14 w-auto sm:h-16" />
-          </Link>
-          <nav className="hidden items-center gap-7 text-sm font-semibold text-ciruela-suave lg:flex">
-            <a href="#servicios" className="hover:text-rosa-600">Servicios</a>
-            <a href="#catalogo" className="hover:text-rosa-600">Precios</a>
-            <a href="#tarjeta" className="hover:text-rosa-600">Tarjeta</a>
-            <a href="#sucursales" className="hover:text-rosa-600">Sucursales</a>
-            <a href="#contacto" className="hover:text-rosa-600">Contacto</a>
-          </nav>
-          <div className="flex items-center gap-2">
-            <Link href="/tarjeta" className="hidden items-center gap-1.5 rounded-full px-3 py-2 text-sm font-bold text-ciruela-suave hover:bg-rosa-50 hover:text-rosa-600 sm:flex">
-              <QrCode className="h-4 w-4" /> Mi tarjeta
-            </Link>
-            <Link href="/login" className="hidden text-sm font-bold text-ciruela-suave hover:text-rosa-600 md:block">
-              Panel
-            </Link>
-            <Link href="/reservar" className="btn-rosa px-5 py-2.5 text-sm">
-              <CalendarHeart className="h-4 w-4" /> Agendar
-            </Link>
-          </div>
-        </div>
-      </header>
-
-      {/* ---------------- Hero ---------------- */}
-      <section className="panal-bg relative">
-        <div className="absolute inset-0 bg-gradient-to-b from-rosa-100/70 via-[#fdf0f5]/80 to-[#fdf0f5]" />
-        <PanalFlotante />
-        <div className="relative mx-auto grid max-w-7xl items-center gap-10 px-5 pb-20 pt-10 lg:grid-cols-[1fr_1.05fr] lg:pt-14">
-          <div className="anim-in text-center lg:text-left">
-            <span className="pill bg-white px-4 py-1.5 text-xs text-rosa-700 shadow-sm ring-1 ring-rosa-100">
-              <Sparkles className="h-3.5 w-3.5" /> Salón de belleza y spa · CDMX
-            </span>
-            <h1 className="mt-6">
-              <span className="sr-only">Studio CandyBee</span>
-              <Logo className="mx-auto h-auto w-full max-w-[560px] drop-shadow-[0_18px_30px_rgba(181,42,95,0.18)] lg:mx-0" alt="" />
-            </h1>
-            <p className="mt-5 text-3xl font-bold leading-snug sm:text-4xl">
-              <span className="script texto-oro text-5xl sm:text-6xl">¡Ponte linda</span> <span className="text-rosa-600">para ti!</span>
-            </p>
-            <p className="mx-auto mt-4 max-w-xl text-lg leading-relaxed text-ciruela-suave lg:mx-0">{NEGOCIO.propuesta}</p>
-            <div className="mt-8 flex flex-wrap justify-center gap-3 lg:justify-start">
-              <Link href="/reservar" className="btn-rosa px-7 py-3.5">
-                Agendar mi cita <ArrowRight className="h-4 w-4" />
-              </Link>
-              <a href={NEGOCIO.whatsapp} target="_blank" rel="noopener noreferrer" className="btn-blanco px-6 py-3.5">
-                <WhatsAppIcon /> Escríbenos
-              </a>
-            </div>
-            <dl className="mx-auto mt-10 grid max-w-md grid-cols-3 gap-3 lg:mx-0">
-              {[
-                ["93", "servicios"],
-                ["2", "sucursales"],
-                ["1,6 mil", "seguidoras"],
-              ].map(([n, l]) => (
-                <div key={l} className="card px-3 py-3 text-center">
-                  <dt className="text-2xl font-bold text-rosa-600">{n}</dt>
-                  <dd className="text-[11px] font-semibold uppercase tracking-wider text-ciruela-suave">{l}</dd>
-                </div>
-              ))}
-            </dl>
-          </div>
-
-          {/* Panal de fotos alrededor del símbolo */}
-          <div className="anim-in d2 relative mx-auto aspect-square w-full max-w-[580px]">
-            <Panal />
-            <div className="abeja-vuelo right-[6%] top-[4%] hidden sm:block">
-              <AbejaAmigable size={64} animada conHexagono={false} />
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* ---------------- Cinta de confianza ---------------- */}
-      <div className="overflow-hidden border-y border-rosa-100 bg-white/70 py-4">
-        <div className="cinta gap-12 text-sm font-bold text-ciruela-suave">
-          {[0, 1].map((k) => (
-            <div key={k} className="flex items-center gap-12 pr-12" aria-hidden={k === 1}>
-              <span className="flex items-center gap-2"><ShieldCheck className="h-4 w-4 text-rosa-500" /> Anticipo seguro en línea</span>
-              <span className="flex items-center gap-3"><VisaMark className="h-3.5 w-auto" /><MastercardMark compact className="h-5 w-auto" /><AmexMark className="h-5 w-5" /></span>
-              <span className="flex items-center gap-2"><StripeMark compact className="h-5 w-5" /> Stripe</span>
-              <span className="flex items-center gap-2"><MercadoPagoMark compact className="h-5 w-auto" /> Mercado Pago</span>
-              <span className="flex items-center gap-2"><GoogleMark className="h-4 w-4" /> Agrega tu cita a Google Calendar</span>
-              <span className="flex items-center gap-2"><QrCode className="h-4 w-4 text-rosa-500" /> Pase con QR</span>
-              <span className="flex items-center gap-2"><Star className="h-4 w-4 text-miel-400" /> Tarjeta de fidelidad</span>
-            </div>
-          ))}
-        </div>
-      </div>
-
-      {/* ---------------- Servicios (fotos) ---------------- */}
-      <section id="servicios" className="mx-auto max-w-7xl scroll-mt-24 px-5 py-20">
-        <Revelar className="mx-auto max-w-2xl text-center">
-          <p className="kicker">Nuestros servicios</p>
-          <h2 className="mt-3 text-3xl font-bold sm:text-4xl">
-            Todo lo que te hace sentir <span className="script texto-oro text-5xl sm:text-6xl">dulce</span>
-          </h2>
-          <SeparadorPanal className="mt-5" />
-          <p className="mt-5 text-ciruela-suave">
-            Manicura y pedicura, pestañas, depilación láser de diodo, faciales, masajes, peinado y maquillaje en dos espacios pensados para ti.
-          </p>
-        </Revelar>
-        <div className="mt-12 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
-          {DESTACADAS.map((d, i) => {
-            const c = CATEGORIAS.find((x) => x.id === d.id)!;
-            return (
-              <Revelar key={c.id} retraso={(i % 4) * 90}>
-                <a href="#catalogo" className="card card-hover foto-zoom group block overflow-hidden">
-                  <div className="relative aspect-[4/3] overflow-hidden">
-                    <Image src={d.foto} alt={d.alt} fill sizes="(min-width:1024px) 25vw, (min-width:640px) 50vw, 100vw" className="object-cover" />
-                    <div className="absolute inset-0 bg-gradient-to-t from-[#5e1732]/60 via-transparent to-transparent" />
-                    <span className="absolute bottom-3 left-3 pill bg-white/90 text-rosa-700">{conteo(c.id)} servicios</span>
-                  </div>
-                  <div className="relative px-5 pb-5 pt-7">
-                    <span className="absolute -top-6 right-5">
-                      <HexIcon tono="solido" size={50}><IconoCategoria categoria={c.id} className="h-5 w-5" /></HexIcon>
-                    </span>
-                    <p className="text-lg font-bold">{d.titulo}</p>
-                    <p className="mt-1 text-xs leading-relaxed text-ciruela-suave">{c.resumen}</p>
-                    <p className="mt-3 flex items-center gap-1 text-xs font-bold text-rosa-600">Ver precios <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-1" /></p>
-                  </div>
-                </a>
-              </Revelar>
-            );
-          })}
-        </div>
-        <Revelar className="mt-8 flex flex-wrap justify-center gap-2">
-          {CATEGORIAS.filter((c) => !DESTACADAS.some((d) => d.id === c.id)).map((c) => (
-            <a key={c.id} href="#catalogo" className="chip">
-              <IconoCategoria categoria={c.id} className="h-3.5 w-3.5 text-rosa-500" /> {c.id} <span className="opacity-60">{conteo(c.id)}</span>
-            </a>
-          ))}
-        </Revelar>
-      </section>
-
-      {/* ---------------- Catálogo con precios ---------------- */}
-      <section id="catalogo" className="scroll-mt-20 bg-gradient-to-b from-transparent via-rosa-100/60 to-transparent py-20">
-        <div className="mx-auto max-w-6xl px-5">
-          <div className="mb-10 text-center">
-            <p className="kicker">Precios</p>
-            <h2 className="mt-3 text-3xl font-bold sm:text-4xl">Elige tu sucursal y consiéntete</h2>
-            <p className="mt-3 text-sm text-ciruela-suave">Precios en pesos mexicanos. El costo final de diseños de uñas puede variar según largo y complejidad.</p>
-          </div>
-          <CatalogoExplorer />
-        </div>
-      </section>
-
-      {/* ---------------- Propuesta ---------------- */}
-      <section id="nosotras" className="scroll-mt-20 px-5 py-20">
-        <div className="panal-bg-oro relative mx-auto max-w-6xl overflow-hidden rounded-[2.5rem] bg-gradient-to-br from-[#5e1732] via-[#8c2149] to-[#b52a5f] p-8 text-white shadow-2xl sm:p-14">
-          <div className="absolute -right-16 -top-16 opacity-15">
-            <Marca variante="oro" className="h-[360px] w-auto" />
-          </div>
-          <div className="relative grid gap-10 lg:grid-cols-[1.2fr_1fr] lg:items-center">
-            <div>
-              <p className="text-xs font-bold uppercase tracking-[0.25em] text-miel-200">Belleza como amor propio</p>
-              <h2 className="mt-4 text-3xl font-bold leading-tight sm:text-5xl">
-                No solo se trata de verse bien,{" "}
-                <span className="script texto-oro text-5xl sm:text-7xl">sino de sentirse bien</span>
-              </h2>
-              <p className="mt-6 max-w-xl leading-relaxed text-white/80">
-                CandyBee es dulce como su nombre: un espacio tranquilo y seguro, con atención totalmente personalizada, donde cada detalle está pensado para que salgas sintiéndote tú.
+    <>
+      <Cabecera />
+      <main className="overflow-x-clip bg-[#fcf3f4]">
+        {/* ================= Hero ================= */}
+        <section className="relative isolate overflow-hidden pt-28 sm:pt-32">
+          <div className="absolute inset-0 -z-10 bg-[radial-gradient(70%_60%_at_85%_30%,#ffd9e6_0%,transparent_60%),radial-gradient(50%_50%_at_10%_90%,#fbe7c8_0%,transparent_65%)]" />
+          <div className="mx-auto grid max-w-7xl items-center gap-14 px-5 pb-20 sm:px-8 lg:grid-cols-[1.05fr_1fr] lg:gap-10 lg:pb-28">
+            <div className="text-center lg:text-left">
+              <p className="hero-in etiqueta-seccion justify-center lg:justify-start" style={{ ["--d" as string]: "0ms" }}>
+                Salón de belleza y spa · CDMX
               </p>
-              <Link href="/reservar" className="btn-oro mt-8 px-7 py-3.5">
-                Reserva tu momento <ArrowRight className="h-4 w-4" />
-              </Link>
-            </div>
-            <div className="grid grid-cols-2 gap-4">
-              {[
-                { i: <Heart className="h-5 w-5" />, t: "Atención personalizada", d: "Escuchamos lo que quieres antes de empezar." },
-                { i: <ShieldCheck className="h-5 w-5" />, t: "Espacio seguro", d: "Higiene y calma en cada cabina." },
-                { i: <Sparkles className="h-5 w-5" />, t: "Detalle en todo", d: "Del diseño de cejas al último brillo." },
-                { i: <CalendarHeart className="h-5 w-5" />, t: "Reserva en línea", d: "Aparta tu cita con un anticipo." },
-              ].map((b) => (
-                <div key={b.t} className="rounded-3xl bg-white/10 p-5 ring-1 ring-white/15 backdrop-blur">
-                  <HexIcon tono="miel" size={42}>{b.i}</HexIcon>
-                  <p className="mt-3 font-bold">{b.t}</p>
-                  <p className="mt-1 text-xs leading-relaxed text-white/70">{b.d}</p>
-                </div>
-              ))}
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* ---------------- Sucursales ---------------- */}
-      <section id="sucursales" className="mx-auto max-w-7xl scroll-mt-20 px-5 py-16">
-        <div className="mb-10 text-center">
-          <p className="kicker">Visítanos</p>
-          <h2 className="mt-3 text-3xl font-bold sm:text-4xl">Dos panales, un mismo cariño</h2>
-          <SeparadorPanal className="mt-5" />
-        </div>
-        <div className="grid gap-6 lg:grid-cols-2">
-          {SUCURSALES.map((s, i) => (
-            <article key={s.id} className="card card-hover relative overflow-hidden p-7 sm:p-9">
-              <span className={`hex absolute -right-10 -top-10 h-44 w-48 ${i ? "tono-lila" : "tono-rosa"} opacity-70`} />
-              <span className="hex absolute right-16 top-24 h-12 w-14 opacity-80" style={{ background: "var(--oro)" }} />
-              <div className="relative">
-                <p className="kicker">{s.colonia}</p>
-                <h3 className="mt-2 text-2xl font-bold">{s.nombre}</h3>
-                <p className="mt-2 text-sm text-ciruela-suave">{s.enfoque}</p>
-                <div className="mt-6 space-y-4 text-sm">
-                  <p className="flex gap-3">
-                    <HexIcon size={34}><MapPin className="h-4 w-4" /></HexIcon>
-                    <span className="pt-1.5">
-                      {s.direccion}
-                      {s.referencia && <span className="block text-xs text-ciruela-suave">{s.referencia}</span>}
-                    </span>
-                  </p>
-                  <div className="flex gap-3">
-                    <HexIcon size={34}><Clock className="h-4 w-4" /></HexIcon>
-                    <ul className="space-y-1 pt-1.5">
-                      {s.horario.map((h) => (
-                        <li key={h.dia} className="flex gap-3">
-                          <span className="w-40 text-ciruela-suave">{h.dia}</span>
-                          <span className={`font-bold ${h.horas === "Cerrado" ? "text-rosa-400" : ""}`}>{h.horas}</span>
-                        </li>
-                      ))}
-                    </ul>
-                  </div>
-                </div>
-                <div className="mt-7 flex flex-wrap gap-3">
-                  <Link href={`/reservar?sucursal=${s.id}`} className="btn-rosa px-5 py-2.5 text-sm">
-                    Agendar en {s.colonia}
-                  </Link>
-                  <a
-                    href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(s.direccion)}`}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="btn-blanco px-5 py-2.5 text-sm"
-                  >
-                    <MapPin className="h-4 w-4" /> Cómo llegar
-                  </a>
-                </div>
+              <h1 className="hero-in mt-8" style={{ ["--d" as string]: "120ms" }}>
+                <span className="sr-only">Studio CandyBee</span>
+                <Logo className="mx-auto h-auto w-full max-w-[520px] lg:mx-0" alt="" />
+              </h1>
+              <p
+                className="hero-in titular mt-10 text-[clamp(2.4rem,5vw,4rem)] text-noche"
+                style={{ ["--d" as string]: "260ms" }}
+              >
+                ¡Ponte linda <em>para ti!</em>
+              </p>
+              <p className="hero-in entrada mx-auto mt-5 lg:mx-0" style={{ ["--d" as string]: "360ms" }}>
+                Uñas, pestañas, láser de diodo, faciales, masajes, peinado y maquillaje. Dos espacios tranquilos en Roma Sur e
+                Hipódromo, con atención hecha a tu medida.
+              </p>
+              <div
+                className="hero-in mt-9 flex flex-wrap items-center justify-center gap-x-7 gap-y-4 lg:justify-start"
+                style={{ ["--d" as string]: "460ms" }}
+              >
+                <Link href="/reservar" className="btn-noche px-7 py-4">
+                  Agendar mi cita <ArrowRight className="h-4 w-4" />
+                </Link>
+                <a href={NEGOCIO.whatsapp} target="_blank" rel="noopener noreferrer" className="enlace text-noche">
+                  <WhatsAppIcon className="h-4 w-4 text-rosa-600" /> Escríbenos por WhatsApp
+                </a>
               </div>
-            </article>
-          ))}
-        </div>
-      </section>
+              <dl
+                className="hero-in mx-auto mt-14 grid max-w-md grid-cols-3 divide-x divide-ciruela/10 border-t border-ciruela/10 pt-6 lg:mx-0"
+                style={{ ["--d" as string]: "560ms" }}
+              >
+                {[
+                  { n: <Contador hasta={SERVICIOS.length} />, l: "servicios" },
+                  { n: <Contador hasta={2} />, l: "sucursales" },
+                  { n: <Contador hasta={1.6} decimales={1} sufijo=" mil" />, l: "seguidoras" },
+                ].map((d) => (
+                  <div key={d.l} className="px-3 text-center first:pl-0 lg:text-left [&:not(:first-child)]:lg:pl-6">
+                    <dt className="sr-only">{d.l}</dt>
+                    <dd className="cifra text-4xl text-noche">{d.n}</dd>
+                    <dd className="mt-1.5 text-xs font-medium text-ciruela-suave">{d.l}</dd>
+                  </div>
+                ))}
+              </dl>
+            </div>
 
-      {/* ---------------- Tarjeta de fidelidad ---------------- */}
-      <SeccionLealtad />
-
-      {/* ---------------- Promos ---------------- */}
-      <section className="mx-auto max-w-7xl px-5 py-12">
-        <div className="grid gap-5 md:grid-cols-3">
-          {[
-            { t: "Combo consentida", d: "Manicura + pedicura + calcio + gelish. Pregunta por el precio vigente por WhatsApp.", foto: "/img/unas.jpg", icono: <Sparkles className="h-4 w-4" /> },
-            { t: "Keratina con descuento", d: "Promoción de temporada en keratina. Consulta disponibilidad.", foto: "/img/cabello-2.jpg", icono: <Scissors className="h-4 w-4" /> },
-            { t: "Day Spa de cumpleaños", d: "1 h 30 min de experiencia para celebrarte. $900 en CandyBee Spa.", foto: "/img/spa.jpg", icono: <Crown className="h-4 w-4" /> },
-          ].map((p, i) => (
-            <Revelar key={p.t} retraso={i * 100}>
-              <article className="foto-zoom group relative h-72 overflow-hidden rounded-[1.75rem] text-white shadow-lg">
-                <Image src={p.foto} alt="" fill sizes="(min-width:768px) 33vw, 100vw" className="object-cover" />
-                <div className="absolute inset-0 bg-gradient-to-t from-[#4b2236]/90 via-[#8c2149]/35 to-transparent" />
-                <div className="absolute inset-x-0 bottom-0 p-6">
-                  <span className="pill bg-white/20 text-white ring-1 ring-white/30 backdrop-blur"><Gift className="h-3.5 w-3.5" /> Promoción</span>
-                  <p className="mt-3 flex items-center gap-2 text-xl font-bold">{p.icono} {p.t}</p>
-                  <p className="mt-1 text-sm text-white/80">{p.d}</p>
-                </div>
-              </article>
-            </Revelar>
-          ))}
-        </div>
-      </section>
-
-      {/* ---------------- Contacto ---------------- */}
-      <section id="contacto" className="scroll-mt-20 px-5 pb-16 pt-10">
-        <div className="card relative mx-auto max-w-5xl overflow-hidden p-8 text-center sm:p-12">
-          <div className="panal-bg absolute inset-0 opacity-70" />
-          <div className="relative">
-            <div className="mx-auto w-fit"><AbejaAmigable size={76} animada /></div>
-            <h2 className="mt-4 text-3xl font-bold">
-              Te esperamos con <span className="script texto-oro text-5xl">mucho cariño</span>
-            </h2>
-            <p className="mt-3 text-ciruela-suave">Agenda en línea o escríbenos; respondemos por WhatsApp.</p>
-            <div className="mt-8 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-              <a href={NEGOCIO.whatsapp} target="_blank" rel="noopener noreferrer" className="btn-blanco justify-start px-5 py-3 text-sm">
-                <WhatsAppIcon /> {NEGOCIO.telefono}
-              </a>
-              <a href={NEGOCIO.instagramUrl} target="_blank" rel="noopener noreferrer" className="btn-blanco justify-start px-5 py-3 text-sm">
-                <InstagramIcon /> {NEGOCIO.instagram}
-              </a>
-              <a href={`mailto:${NEGOCIO.correo}`} className="btn-blanco justify-start px-5 py-3 text-sm">
-                <Mail className="h-4 w-4" /> Correo
-              </a>
-              <a href={NEGOCIO.linktree} target="_blank" rel="noopener noreferrer" className="btn-blanco justify-start px-5 py-3 text-sm">
-                <FacebookIcon /> Más enlaces
-              </a>
+            <div className="hero-in relative mx-auto aspect-square w-full max-w-[560px]" style={{ ["--d" as string]: "200ms" }}>
+              <TrazoVuelo
+                className="absolute -right-6 -top-10 hidden w-[62%] sm:block"
+                viewBox="0 0 300 200"
+                d="M10 190 C 60 120, 40 60, 110 70 S 190 150, 220 90 S 250 20, 290 14"
+                duracion={3.2}
+              />
+              <Panal />
             </div>
           </div>
-        </div>
-      </section>
+        </section>
 
-      <footer className="border-t border-rosa-100 bg-white/70 px-5 py-10">
-        <div className="mx-auto flex max-w-7xl flex-col items-center justify-between gap-6 text-sm text-ciruela-suave md:flex-row">
-          <Logo className="h-20 w-auto" />
-          <p className="text-center">
-            © {new Date().getFullYear()} CandyBee Studio · Salón de belleza y spa · Ciudad de México
-          </p>
-          <p className="flex items-center gap-2">
-            <Phone className="h-4 w-4" /> {NEGOCIO.telefono}
-          </p>
+        {/* ================= Cinta de servicios ================= */}
+        <div className="overflow-hidden border-y border-ciruela/10 bg-white py-5" aria-hidden>
+          <div className="cinta-servicios">
+            {[0, 1].map((k) => (
+              <div key={k} className="flex items-center gap-10 pr-10">
+                {["Uñas", "Pestañas y cejas", "Láser de diodo", "Faciales", "Masajes", "Peinado", "Maquillaje", "Day Spa", "Despigmentación"].map((t) => (
+                  <span key={t} className="flex items-center gap-10">
+                    <span className="titular whitespace-nowrap text-3xl italic text-noche sm:text-4xl">{t}</span>
+                    <span className="hex-punto" />
+                  </span>
+                ))}
+              </div>
+            ))}
+          </div>
+        </div>
+
+        {/* ================= Servicios ================= */}
+        <section id="servicios" className="mx-auto max-w-7xl scroll-mt-24 px-5 py-24 sm:px-8 lg:py-32">
+          <div className="grid gap-8 lg:grid-cols-[1fr_auto] lg:items-end">
+            <div>
+              <Revelar>
+                <p className="etiqueta-seccion">
+                  <b>01</b> Servicios
+                </p>
+              </Revelar>
+              <TituloAnimado className="mt-5 text-[clamp(2.6rem,6vw,5rem)] text-noche" partes={["Todo lo que te hace", "sentir", { em: "dulce" }]} />
+            </div>
+            <Revelar retraso={150}>
+              <p className="entrada lg:max-w-sm">
+                Del diseño de cejas al último brillo: elige un tratamiento o arma tu propio momento de spa.
+              </p>
+            </Revelar>
+          </div>
+
+          <div className="mt-16 grid grid-cols-2 gap-x-4 gap-y-10 sm:gap-x-5 lg:grid-cols-4">
+            {DESTACADAS.map((d, i) => {
+              const c = CATEGORIAS.find((x) => x.id === d.id)!;
+              return (
+                <Revelar key={c.id} retraso={(i % 4) * 90} className={i % 2 ? "lg:mt-14" : ""}>
+                  <a href="#catalogo" className="servicio-card group block">
+                    <div className="relative aspect-[4/5] overflow-hidden rounded-[1.5rem]">
+                      <Image src={d.foto} alt={d.alt} fill sizes="(min-width:1024px) 25vw, (min-width:640px) 50vw, 100vw" className="object-cover" />
+                      <span className="servicio-flecha absolute right-4 top-4 grid h-11 w-11 place-items-center rounded-full bg-white text-noche">
+                        <ArrowUpRight className="h-5 w-5" />
+                      </span>
+                    </div>
+                    <div className="mt-4 flex flex-col gap-1 sm:flex-row sm:items-baseline sm:justify-between sm:gap-3">
+                      <h3 className="titular text-[1.5rem] text-noche sm:text-[1.9rem]">{d.titulo}</h3>
+                      <span className="text-xs font-medium text-ciruela-suave">{conteo(c.id)} servicios</span>
+                    </div>
+                    <p className="mt-1.5 hidden text-sm leading-relaxed text-ciruela-suave sm:block">{c.resumen}</p>
+                  </a>
+                </Revelar>
+              );
+            })}
+          </div>
+
+          <Revelar className="mt-16 border-t border-ciruela/10 pt-8">
+            <p className="text-sm text-ciruela-suave">
+              También:{" "}
+              {CATEGORIAS.filter((c) => !DESTACADAS.some((d) => d.id === c.id)).map((c, i, arr) => (
+                <span key={c.id}>
+                  <a href="#catalogo" className="font-semibold text-noche underline decoration-rosa-300 underline-offset-4 transition-colors hover:text-rosa-600">
+                    {c.id}
+                  </a>
+                  {i < arr.length - 1 ? ", " : "."}
+                </span>
+              ))}
+            </p>
+          </Revelar>
+        </section>
+
+        {/* ================= Catálogo con precios ================= */}
+        <section id="catalogo" className="scroll-mt-20 bg-white py-24 lg:py-32">
+          <div className="mx-auto max-w-6xl px-5 sm:px-8">
+            <div className="mb-12 grid gap-6 lg:grid-cols-[1fr_auto] lg:items-end">
+              <div>
+                <Revelar>
+                  <p className="etiqueta-seccion">
+                    <b>02</b> Precios
+                  </p>
+                </Revelar>
+                <TituloAnimado className="mt-5 text-[clamp(2.4rem,5vw,4.2rem)] text-noche" partes={["Elige tu sucursal y", { em: "consiéntete" }]} />
+              </div>
+              <Revelar retraso={150}>
+                <p className="max-w-xs text-sm leading-relaxed text-ciruela-suave">
+                  Precios en pesos mexicanos. Los diseños de uñas pueden variar según largo y complejidad.
+                </p>
+              </Revelar>
+            </div>
+            <CatalogoExplorer />
+          </div>
+        </section>
+
+        {/* ================= Nosotras ================= */}
+        <section id="nosotras" className="sobre-oscuro panal-bg-oro relative scroll-mt-20 overflow-hidden bg-noche py-24 text-white lg:py-36">
+          <div className="pointer-events-none absolute -right-24 top-1/2 hidden -translate-y-1/2 opacity-[0.07] lg:block">
+            <Marca variante="oro" className="h-[640px] w-auto" />
+          </div>
+          <div className="relative mx-auto max-w-7xl px-5 sm:px-8">
+            <Revelar>
+              <p className="etiqueta-seccion">
+                <b>03</b> Nosotras
+              </p>
+            </Revelar>
+            <TituloAnimado
+              className="mt-6 max-w-5xl text-[clamp(2.6rem,6.4vw,5.6rem)]"
+              partes={["No solo se trata de verse bien,", { em: "sino de sentirse bien." }]}
+            />
+            <div className="mt-16 grid gap-14 lg:grid-cols-[1fr_1.3fr]">
+              <Revelar>
+                <p className="max-w-md text-lg leading-relaxed text-white/75">
+                  CandyBee es dulce como su nombre: un espacio tranquilo y seguro, con atención totalmente personalizada, donde cada
+                  detalle está pensado para que salgas sintiéndote tú.
+                </p>
+                <Link href="/reservar" className="mt-9 inline-flex items-center gap-3 rounded-full bg-[#f3d48a] px-7 py-4 font-semibold text-noche transition-colors hover:bg-white">
+                  Reserva tu momento <ArrowRight className="h-4 w-4" />
+                </Link>
+              </Revelar>
+              <ol className="grid gap-x-10 sm:grid-cols-2">
+                {[
+                  { t: "Atención personalizada", d: "Escuchamos lo que quieres antes de empezar." },
+                  { t: "Espacio seguro", d: "Higiene impecable y calma en cada cabina." },
+                  { t: "Detalle en todo", d: "Del diseño de cejas al último brillo." },
+                  { t: "Reserva en línea", d: "Aparta tu cita con un anticipo, sin llamadas." },
+                ].map((b, i) => (
+                  <Revelar key={b.t} retraso={i * 90}>
+                    <li className="border-t border-white/15 py-6">
+                      <span className="cifra text-lg italic text-[#f3d48a]">{String(i + 1).padStart(2, "0")}</span>
+                      <p className="mt-3 text-lg font-semibold">{b.t}</p>
+                      <p className="mt-1 text-sm leading-relaxed text-white/65">{b.d}</p>
+                    </li>
+                  </Revelar>
+                ))}
+              </ol>
+            </div>
+          </div>
+        </section>
+
+        {/* ================= Sucursales ================= */}
+        <section id="sucursales" className="mx-auto max-w-7xl scroll-mt-20 px-5 py-24 sm:px-8 lg:py-32">
+          <Revelar>
+            <p className="etiqueta-seccion">
+              <b>04</b> Visítanos
+            </p>
+          </Revelar>
+          <TituloAnimado className="mt-5 text-[clamp(2.4rem,5.4vw,4.6rem)] text-noche" partes={["Dos panales,", { em: "un mismo cariño" }]} />
+
+          <div className="mt-14 grid gap-6 lg:grid-cols-2">
+            {SUCURSALES.map((s, i) => (
+              <Revelar key={s.id} retraso={i * 120}>
+                <article className="group relative h-full overflow-hidden rounded-[2rem] bg-white p-8 ring-1 ring-ciruela/[0.07] transition-shadow duration-500 hover:shadow-[0_30px_60px_-30px_rgba(94,23,50,0.35)] sm:p-10">
+                  <div className="flex items-start justify-between gap-6">
+                    <div>
+                      <p className="text-xs font-semibold uppercase tracking-[0.2em] text-rosa-600">{s.colonia}</p>
+                      <h3 className="titular mt-3 text-4xl text-noche sm:text-5xl">{s.nombre}</h3>
+                    </div>
+                    <span className="cifra text-5xl italic text-miel-300">{String(i + 1).padStart(2, "0")}</span>
+                  </div>
+                  <p className="mt-4 max-w-md text-ciruela-suave">{s.enfoque}</p>
+
+                  <div className="mt-8 grid gap-6 border-t border-ciruela/10 pt-7 text-sm sm:grid-cols-2">
+                    <div>
+                      <p className="flex items-center gap-2 font-semibold text-noche">
+                        <MapPin className="h-4 w-4 text-rosa-500" /> Dirección
+                      </p>
+                      <p className="mt-2 leading-relaxed text-ciruela-suave">
+                        {s.direccion}
+                        {s.referencia && <span className="mt-1 block text-xs">{s.referencia}</span>}
+                      </p>
+                    </div>
+                    <div>
+                      <p className="flex items-center gap-2 font-semibold text-noche">
+                        <Clock className="h-4 w-4 text-rosa-500" /> Horario
+                      </p>
+                      <dl className="mt-2 space-y-1">
+                        {s.horario.map((h) => (
+                          <div key={h.dia} className="flex justify-between gap-4">
+                            <dt className="text-ciruela-suave">{h.dia}</dt>
+                            <dd className={`font-semibold tabular-nums ${h.horas === "Cerrado" ? "text-rosa-400" : "text-noche"}`}>{h.horas}</dd>
+                          </div>
+                        ))}
+                      </dl>
+                    </div>
+                  </div>
+
+                  <div className="mt-9 flex flex-wrap items-center gap-x-7 gap-y-4">
+                    <Link href={`/reservar?sucursal=${s.id}`} className="btn-noche px-6 py-3 text-sm">
+                      Agendar en {s.colonia} <ArrowRight className="h-4 w-4" />
+                    </Link>
+                    <a
+                      href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(s.direccion)}`}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="enlace text-sm text-noche"
+                    >
+                      Cómo llegar <ArrowUpRight className="h-4 w-4" />
+                    </a>
+                  </div>
+                </article>
+              </Revelar>
+            ))}
+          </div>
+        </section>
+
+        {/* ================= Tarjeta de fidelidad ================= */}
+        <SeccionLealtad />
+
+        {/* ================= Promociones ================= */}
+        <section className="mx-auto max-w-7xl px-5 py-24 sm:px-8">
+          <div className="flex flex-wrap items-end justify-between gap-6">
+            <div>
+              <Revelar>
+                <p className="etiqueta-seccion">
+                  <b>06</b> De temporada
+                </p>
+              </Revelar>
+              <TituloAnimado className="mt-5 text-[clamp(2.2rem,4.6vw,3.8rem)] text-noche" partes={["Pretextos para", { em: "consentirte" }]} />
+            </div>
+            <a href={NEGOCIO.whatsapp} target="_blank" rel="noopener noreferrer" className="enlace text-sm text-noche">
+              Pregunta por precios vigentes <ArrowUpRight className="h-4 w-4" />
+            </a>
+          </div>
+          <div className="mt-12 grid gap-5 md:grid-cols-3">
+            {[
+              { t: "Combo consentida", d: "Manicura, pedicura, calcio y gelish en una sola visita.", foto: "/img/unas.jpg" },
+              { t: "Keratina", d: "Precio especial de temporada. Consulta disponibilidad.", foto: "/img/cabello-2.jpg" },
+              { t: "Day Spa de cumpleaños", d: "Hora y media para celebrarte. $900 en CandyBee Spa.", foto: "/img/spa.jpg" },
+            ].map((p, i) => (
+              <Revelar key={p.t} tipo="img" retraso={i * 120}>
+                <article className="servicio-card group relative h-[26rem] overflow-hidden rounded-[1.5rem] text-white">
+                  <Image src={p.foto} alt="" fill sizes="(min-width:768px) 33vw, 100vw" className="object-cover" />
+                  <div className="absolute inset-0 bg-gradient-to-t from-[#3b1427]/90 via-[#3b1427]/25 to-transparent" />
+                  <div className="absolute inset-x-0 bottom-0 p-7">
+                    <h3 className="titular text-4xl">{p.t}</h3>
+                    <p className="mt-2 max-w-xs text-sm leading-relaxed text-white/80">{p.d}</p>
+                  </div>
+                </article>
+              </Revelar>
+            ))}
+          </div>
+        </section>
+
+        {/* ================= Contacto ================= */}
+        <section id="contacto" className="scroll-mt-20 px-5 pb-24 sm:px-8">
+          <div className="relative mx-auto max-w-7xl overflow-hidden rounded-[2.5rem] bg-rosa-100 px-6 py-20 text-center sm:px-12 lg:py-28">
+            <TrazoVuelo
+              className="absolute left-0 top-6 w-[45%] opacity-80"
+              viewBox="0 0 400 160"
+              d="M0 120 C 80 150, 120 40, 200 60 S 320 140, 390 30"
+            />
+            <Revelar>
+              <Simbolo size={68} variante="oro-oscuro" className="mx-auto" animada />
+            </Revelar>
+            <TituloAnimado
+              className="mx-auto mt-8 max-w-4xl text-[clamp(2.6rem,6vw,5.2rem)] text-noche"
+              partes={["Te esperamos con", { em: "mucho cariño" }]}
+            />
+            <Revelar retraso={150}>
+              <p className="entrada mx-auto mt-6">Agenda en línea en un minuto o escríbenos: respondemos por WhatsApp.</p>
+              <div className="mt-10 flex flex-wrap items-center justify-center gap-4">
+                <Link href="/reservar" className="btn-noche px-8 py-4">
+                  Agendar mi cita <ArrowRight className="h-4 w-4" />
+                </Link>
+                <a href={NEGOCIO.whatsapp} target="_blank" rel="noopener noreferrer" className="btn-claro bg-white/60 px-7 py-4">
+                  <WhatsAppIcon className="h-4 w-4 text-rosa-600" /> {NEGOCIO.telefono}
+                </a>
+              </div>
+            </Revelar>
+          </div>
+        </section>
+      </main>
+
+      {/* ================= Pie ================= */}
+      <footer className="bg-noche text-white/75">
+        <div className="mx-auto grid max-w-7xl gap-12 px-5 py-16 sm:px-8 lg:grid-cols-[1.3fr_1fr_1fr_1fr]">
+          <div>
+            <Logo variante="oro" className="h-24 w-auto" />
+            <p className="mt-6 max-w-xs text-sm leading-relaxed">Salón de belleza y spa en la Ciudad de México. ¡Ponte linda para ti!</p>
+          </div>
+          {SUCURSALES.map((s) => (
+            <div key={s.id} className="text-sm">
+              <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-[#f8e2a6]">{s.nombre}</p>
+              <p className="mt-3 leading-relaxed">{s.direccion}</p>
+              <ul className="mt-3 space-y-0.5 text-white/55">
+                {s.horario.map((h) => (
+                  <li key={h.dia}>
+                    {h.dia}: {h.horas}
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ))}
+          <div className="text-sm">
+            <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-[#f8e2a6]">Contacto</p>
+            <ul className="mt-3 space-y-2.5">
+              <li>
+                <a href={NEGOCIO.whatsapp} target="_blank" rel="noopener noreferrer" className="enlace hover:text-white">
+                  <WhatsAppIcon /> {NEGOCIO.telefono}
+                </a>
+              </li>
+              <li>
+                <a href={NEGOCIO.instagramUrl} target="_blank" rel="noopener noreferrer" className="enlace hover:text-white">
+                  <InstagramIcon /> {NEGOCIO.instagram}
+                </a>
+              </li>
+              <li>
+                <a href={`mailto:${NEGOCIO.correo}`} className="enlace hover:text-white">
+                  {NEGOCIO.correo}
+                </a>
+              </li>
+              <li>
+                <Link href="/tarjeta" className="enlace hover:text-white">
+                  Mi tarjeta CandyBee
+                </Link>
+              </li>
+            </ul>
+          </div>
+        </div>
+        <div className="border-t border-white/10">
+          <div className="mx-auto flex max-w-7xl flex-col items-center justify-between gap-4 px-5 py-6 text-xs text-white/50 sm:flex-row sm:px-8">
+            <p>© {new Date().getFullYear()} Studio CandyBee · Ciudad de México</p>
+            <div className="flex items-center gap-4 opacity-80">
+              <span>Anticipos seguros con</span>
+              <VisaMark className="h-3 w-auto" />
+              <MastercardMark compact className="h-4 w-auto" />
+              <AmexMark className="h-4 w-4" />
+              <StripeMark compact className="h-4 w-4" />
+              <MercadoPagoMark compact className="h-4 w-auto" />
+            </div>
+            <Link href="/login" className="hover:text-white">
+              Acceso al panel
+            </Link>
+          </div>
         </div>
       </footer>
-    </main>
+    </>
   );
 }
 
@@ -348,7 +430,7 @@ const DESTACADAS: { id: Categoria; titulo: string; foto: string; alt: string }[]
   { id: "Moldeo corporal", titulo: "Spa corporal", foto: "/img/piedras.jpg", alt: "Masaje con piedras calientes" },
 ];
 
-/** Composición de panal: símbolo al centro y fotos de servicios en las celdas. */
+/** Composición de panal: símbolo oficial al centro y fotos de servicios en las celdas. */
 function Panal() {
   const celdas: { x: number; y: number; centro?: boolean; foto?: string; t?: string; cat?: Categoria }[] = [
     { x: 50, y: 50, centro: true },
@@ -364,27 +446,27 @@ function Panal() {
       {celdas.map((c, i) => (
         <div
           key={i}
-          className="hex group absolute -translate-x-1/2 -translate-y-1/2 p-[3px] transition-transform duration-500 hover:z-10 hover:scale-105"
+          className="panal-celda hex group absolute -translate-x-1/2 -translate-y-1/2 p-[2px] transition-transform duration-500 hover:z-10 hover:scale-[1.04]"
           style={{
             left: `${c.x}%`,
             top: `${c.y}%`,
             width: c.centro ? "40%" : "32%",
             aspectRatio: "1.155",
             background: "var(--oro)",
-            animation: `aparecer 0.8s ease ${0.2 + i * 0.1}s both`,
+            ["--d" as string]: `${300 + i * 90}ms`,
           }}
         >
           {c.centro ? (
-            <div className="hex brillo grid h-full w-full place-items-center" style={{ background: "radial-gradient(circle at 30% 25%, #a8255a, #5e1732 70%)" }}>
-              <Marca variante="oro" className="w-[62%]" />
+            <div className="hex grid h-full w-full place-items-center bg-noche">
+              <Marca variante="oro" className="w-[58%]" />
             </div>
           ) : (
             <div className="hex-foto h-full w-full">
               <Image src={c.foto!} alt={c.t!} fill sizes="200px" className="object-cover" />
-              <div className="absolute inset-0 bg-gradient-to-t from-[#5e1732]/75 via-[#5e1732]/10 to-transparent" />
-              <span className="absolute inset-x-0 bottom-[16%] flex flex-col items-center gap-1 text-white">
-                <IconoCategoria categoria={c.cat!} className="h-4 w-4 sm:h-5 sm:w-5" />
-                <span className="text-xs font-bold sm:text-sm">{c.t}</span>
+              <div className="absolute inset-0 bg-gradient-to-t from-[#3b1427]/80 via-[#3b1427]/10 to-transparent" />
+              <span className="absolute inset-x-0 bottom-[17%] flex flex-col items-center gap-1 text-white">
+                <IconoCategoria categoria={c.cat!} className="h-4 w-4 opacity-90" />
+                <span className="titular text-base sm:text-xl">{c.t}</span>
               </span>
             </div>
           )}

@@ -7,7 +7,7 @@ import { AlertTriangle, CalendarCheck, CalendarClock, Crown, Heart, Receipt, Spa
 import { CATEGORIAS, SUCURSALES, mxn } from "@/lib/catalogo";
 import { porSucursal, useStore } from "@/lib/store";
 import { AvatarHex, Barra, EstadoPill, Kpi, MiniKpi, SucursalPill, Tarjeta } from "@/components/panel/ui";
-import { HexBee, IconoCategoria, Logo } from "@/components/marca";
+import { Simbolo, IconoCategoria, Logo } from "@/components/marca";
 
 const mismoDia = (a: Date, b: Date) => a.toDateString() === b.toDateString();
 
@@ -277,7 +277,7 @@ export default function PanelPage() {
       </div>
 
       <div className="flex items-center justify-center gap-2 pb-4 text-xs text-ciruela-suave">
-        <HexBee size={20} /> Datos de demostración guardados en este navegador · listos para conectar la base de datos
+        <Simbolo size={20} /> Datos de demostración guardados en este navegador · listos para conectar la base de datos
       </div>
     </div>
   );

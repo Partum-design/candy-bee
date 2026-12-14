@@ -1,62 +1,92 @@
 "use client";
 
-import { useEffect, useState } from "react";
-import { AbejaAmigable } from "@/components/marca";
+import { useEffect, useRef, useState } from "react";
 
 /**
- * Preloader de marca: el panal se dibuja, la abeja aparece aleteando y una
- * barra de miel se llena. Se muestra una vez por sesión de navegador; el
- * script en <head> (ver layout) lo oculta antes de pintar si ya se vio, así
- * no parpadea al navegar.
+ * Preloader de marca: el símbolo oficial del logotipo se llena de miel de abajo
+ * hacia arriba mientras un contador avanza; al terminar, dos cortinas (ciruela
+ * y rosa) suben y descubren la página. Se muestra una vez por sesión; el script
+ * en <head> lo oculta antes de pintar si ya se vio, así no parpadea al navegar.
  */
 export function Preloader() {
-  const [fase, setFase] = useState<"visible" | "saliendo" | "fuera">("visible");
+  const [fase, setFase] = useState<"cargando" | "saliendo" | "fuera">("cargando");
+  const [pct, setPct] = useState(0);
+  const listoRef = useRef(false);
 
   useEffect(() => {
-    if (document.documentElement.dataset.pre === "off") {
+    const html = document.documentElement;
+    const marcarListo = () => {
+      html.dataset.listo = "1";
+      window.dispatchEvent(new Event("cb:listo"));
+    };
+    if (html.dataset.pre === "off") {
+      marcarListo();
       setFase("fuera");
       return;
     }
-    const inicio = performance.now();
-    const MIN = 1900;
-    const terminar = () => {
-      const resta = Math.max(0, MIN - (performance.now() - inicio));
-      setTimeout(() => {
-        setFase("saliendo");
-        try {
-          sessionStorage.setItem("cb-pre", "1");
-        } catch {
-          /* sin almacenamiento */
-        }
-        setTimeout(() => setFase("fuera"), 650);
-      }, resta);
+    html.style.overflow = "hidden";
+
+    const onLoad = () => (listoRef.current = true);
+    if (document.readyState === "complete") onLoad();
+    else window.addEventListener("load", onLoad, { once: true });
+    const tope = setTimeout(onLoad, 4500);
+
+    // Avanza rápido hasta ~85 % y espera a que la página cargue para cerrar.
+    let valor = 0;
+    let raf = 0;
+    let previo = performance.now();
+    const paso = (t: number) => {
+      const dt = Math.min(64, t - previo);
+      previo = t;
+      const techo = listoRef.current ? 100 : 85;
+      const vel = listoRef.current ? 0.11 : 0.045;
+      valor = Math.min(techo, valor + (techo - valor) * vel * (dt / 16) + 0.08 * (dt / 16));
+      setPct(Math.round(valor));
+      if (valor >= 99.6) {
+        setPct(100);
+        setTimeout(() => {
+          setFase("saliendo");
+          html.style.overflow = "";
+          try {
+            sessionStorage.setItem("cb-pre", "1");
+          } catch {
+            /* sin almacenamiento */
+          }
+          setTimeout(marcarListo, 350);
+          setTimeout(() => setFase("fuera"), 1250);
+        }, 280);
+        return;
+      }
+      raf = requestAnimationFrame(paso);
     };
-    if (document.readyState === "complete") terminar();
-    else window.addEventListener("load", terminar, { once: true });
-    const tope = setTimeout(terminar, 4000);
+    raf = requestAnimationFrame(paso);
+
     return () => {
+      cancelAnimationFrame(raf);
       clearTimeout(tope);
-      window.removeEventListener("load", terminar);
+      window.removeEventListener("load", onLoad);
+      html.style.overflow = "";
     };
   }, []);
 
   if (fase === "fuera") return null;
 
   return (
-    <div className={`preloader ${fase === "saliendo" ? "is-saliendo" : ""}`} role="status" aria-live="polite" aria-label="Cargando CandyBee">
-      <div className="preloader-panal" aria-hidden />
-      <div className="relative flex flex-col items-center">
-        <div className="pre-halo">
-          <AbejaAmigable size={168} animada />
+    <div className={fase === "saliendo" ? "pre-saliendo" : ""} role="status" aria-live="polite" aria-label="Cargando Studio CandyBee">
+      <div className="pre-capa pre-capa--rosa" aria-hidden />
+      <div className="pre-capa pre-capa--noche">
+        <div className="pre-marca" style={{ ["--p" as string]: `${pct}%` }}>
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img className="pre-base" src="/marca-oro.png" alt="" width={480} height={425} />
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img className="pre-lleno" src="/marca-oro.png" alt="" width={480} height={425} />
         </div>
-        <p className="pre-texto mt-4 text-center">
-          <span className="block text-[11px] font-bold uppercase tracking-[0.45em] text-ciruela">Studio</span>
-          <span className="script pre-script mt-1 block text-6xl">CandyBee</span>
-        </p>
-        <div className="pre-barra mt-6" aria-hidden>
-          <span />
+        <div className="pre-pie">
+          <p className="pre-lema">¡Ponte linda para ti!</p>
+          <p className="pre-cifra" aria-hidden>
+            {String(pct).padStart(2, "0")}
+          </p>
         </div>
-        <p className="mt-3 text-[11px] font-bold uppercase tracking-[0.3em] text-ciruela-suave">Preparando tu momento dulce</p>
       </div>
     </div>
   );

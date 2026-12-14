@@ -18,7 +18,7 @@ import { acciones, useStore, type Cita, type ProveedorPago } from "@/lib/store";
 import { rutaPase, datosDeCita } from "@/lib/pase";
 import { PaseCita } from "@/components/cita/PaseCita";
 import { AmexMark, MastercardMark, MercadoPagoMark, StripeMark, VisaMark } from "@/components/pagos/Marcas";
-import { AbejaAmigable, IconoCategoria, Logo, PanalFlotante } from "@/components/marca";
+import { Simbolo, IconoCategoria, Logo, PanalFlotante } from "@/components/marca";
 
 const PASOS = ["Sucursal", "Servicio", "Fecha y hora", "Tus datos"];
 
@@ -171,7 +171,7 @@ function Reserva() {
       <main className="panal-bg relative min-h-screen px-5 pb-16 pt-8">
         <PanalFlotante className="opacity-60" />
         <div className="relative mx-auto max-w-md text-center">
-          <div className="mx-auto w-fit"><AbejaAmigable size={76} animada /></div>
+          <div className="mx-auto w-fit"><Simbolo size={76} animada /></div>
           <h1 className="anim-in mt-3 text-3xl font-bold">
             ¡Lista, <span className="script texto-oro text-5xl">{datos.nombre}</span>!
           </h1>
@@ -430,7 +430,7 @@ function Reserva() {
             <div className="panal-bg absolute inset-0 opacity-60" />
             <div className="relative">
               <div className="flex items-center gap-3">
-                <AbejaAmigable size={46} />
+                <Simbolo size={46} />
                 <p className="font-bold">Tu cita</p>
               </div>
               <div className="mt-5 space-y-3 text-sm">

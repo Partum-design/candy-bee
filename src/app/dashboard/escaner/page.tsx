@@ -10,7 +10,7 @@ import { folio } from "@/lib/pase";
 import { acciones, useStore, type Cita, type Clienta } from "@/lib/store";
 import { Encabezado, EstadoPill, Tarjeta } from "@/components/panel/ui";
 import { TarjetaFidelidad } from "@/components/lealtad/TarjetaFidelidad";
-import { AbejaAmigable, HexIcon, IconoCategoria } from "@/components/marca";
+import { Simbolo, HexIcon, IconoCategoria } from "@/components/marca";
 
 type Lectura = { tipo: "cita"; id: string } | { tipo: "socia"; id: string } | { tipo: "desconocido"; texto: string };
 
@@ -129,7 +129,7 @@ export default function EscanerPage() {
             ) : (
               <div className="absolute inset-0 grid place-items-center p-8 text-center text-white">
                 <div>
-                  <div className="mx-auto w-fit opacity-90"><AbejaAmigable size={96} animada /></div>
+                  <div className="mx-auto w-fit opacity-90"><Simbolo size={96} animada /></div>
                   <p className="mt-4 font-bold">{camara === "error" ? "No pudimos abrir la cámara" : "Listo para escanear"}</p>
                   <p className="mt-1 text-xs text-white/60">{camara === "error" ? "Revisa el permiso de cámara del navegador o escribe el código abajo." : "Apunta al QR del pase o de la tarjeta de la clienta."}</p>
                 </div>

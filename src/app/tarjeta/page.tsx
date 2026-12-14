@@ -10,7 +10,7 @@ import { rutaPase } from "@/lib/pase";
 import { useStore } from "@/lib/store";
 import { CodigoQR } from "@/components/ui/CodigoQR";
 import { TarjetaFidelidad } from "@/components/lealtad/TarjetaFidelidad";
-import { AbejaAmigable, HexIcon, IconoCategoria, Logo, PanalFlotante } from "@/components/marca";
+import { Simbolo, HexIcon, IconoCategoria, Logo, PanalFlotante } from "@/components/marca";
 
 const RECUERDA = "cb-socia";
 
@@ -108,7 +108,7 @@ function Tarjeta() {
             </ul>
           </div>
           <form onSubmit={buscar} className="card anim-in d2 p-7 sm:p-9">
-            <div className="mx-auto w-fit"><AbejaAmigable size={84} animada /></div>
+            <div className="mx-auto w-fit"><Simbolo size={84} animada /></div>
             <h2 className="mt-4 text-center text-xl font-bold">Consulta tus sellos</h2>
             <p className="mt-1 text-center text-sm text-ciruela-suave">Con el teléfono que usaste al reservar o tu código CB.</p>
             <label className="mt-6 block">

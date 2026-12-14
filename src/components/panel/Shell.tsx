@@ -21,7 +21,7 @@ import {
   Wallet,
 } from "lucide-react";
 import { acciones, useStore } from "@/lib/store";
-import { AbejaAmigable, Logo } from "@/components/marca";
+import { Simbolo, Logo } from "@/components/marca";
 
 const NAV = [
   { href: "/dashboard", label: "Panel", icon: LayoutDashboard },
@@ -58,7 +58,7 @@ export function Shell({ children }: { children: React.ReactNode }) {
   if (!store || !store.sesion) {
     return (
       <div className="grid min-h-screen place-items-center">
-        <AbejaAmigable size={72} animada />
+        <Simbolo size={72} animada />
       </div>
     );
   }

@@ -46,78 +46,26 @@ export function Marca({ className = "h-12 w-auto", variante = "oro" }: { classNa
 }
 
 /**
- * Abeja amigable en doble hexágono, en SVG. Sigue la geometría del logotipo
- * (alas en cápsula, cabeza redonda, antenas curvas, aguijón) y le suma color,
- * ojitos y mejillas para que sea cercana. `animada` hace aletear las alas.
+ * Símbolo oficial (hexágono + abeja) tal como viene en el logotipo, a un
+ * tamaño dado. No se redibuja ni se adorna: `animada` solo le da una leve
+ * flotación. Sustituye a cualquier ilustración de abeja hecha a mano.
  */
-export function AbejaAmigable({
+export function Simbolo({
   size = 64,
   animada = false,
-  conHexagono = true,
+  variante = "oro",
   className = "",
 }: {
   size?: number;
   animada?: boolean;
-  conHexagono?: boolean;
+  variante?: "oro" | "oro-oscuro" | "blanco";
   className?: string;
 }) {
   return (
-    <svg width={size} height={size} viewBox="0 0 120 120" className={`${animada ? "abeja-viva" : ""} ${className}`} aria-hidden>
-      <defs>
-        <linearGradient id="ab-oro" x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0" stopColor="#f6dd96" />
-          <stop offset="0.4" stopColor="#d9a943" />
-          <stop offset="0.65" stopColor="#f3d48a" />
-          <stop offset="1" stopColor="#b8862f" />
-        </linearGradient>
-        <linearGradient id="ab-miel" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0" stopColor="#ffe08a" />
-          <stop offset="1" stopColor="#f0b43c" />
-        </linearGradient>
-        <linearGradient id="ab-ala" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0" stopColor="#ffffff" />
-          <stop offset="1" stopColor="#ffe3ee" />
-        </linearGradient>
-      </defs>
-      {conHexagono && (
-        <g fill="none" stroke="url(#ab-oro)" strokeLinejoin="round" strokeLinecap="round">
-          <polygon className="ab-hex" pathLength={1} points="33,9 87,9 114,60 87,111 33,111 6,60" strokeWidth="4.5" />
-          <polygon className="ab-hex ab-hex-2" pathLength={1} points="37,17 83,17 105,60 83,103 37,103 15,60" strokeWidth="3" />
-        </g>
-      )}
-      <g className="ab-cuerpo" strokeLinecap="round" strokeLinejoin="round">
-        {/* antenas */}
-        <path d="M55 36 Q51 27 44 28" fill="none" stroke="#4b2236" strokeWidth="2.6" />
-        <path d="M65 36 Q69 27 76 28" fill="none" stroke="#4b2236" strokeWidth="2.6" />
-        <circle cx="44" cy="28" r="2.4" fill="#ec5a91" />
-        <circle cx="76" cy="28" r="2.4" fill="#ec5a91" />
-        {/* alas */}
-        <g className="ab-ala ab-ala-i">
-          <rect x="30" y="47" width="27" height="15" rx="7.5" fill="url(#ab-ala)" stroke="#d9a943" strokeWidth="2.4" />
-        </g>
-        <g className="ab-ala ab-ala-d">
-          <rect x="63" y="47" width="27" height="15" rx="7.5" fill="url(#ab-ala)" stroke="#d9a943" strokeWidth="2.4" />
-        </g>
-        {/* cuerpo */}
-        <path d="M48 56 Q48 49 60 48 Q72 49 72 56 L72 70 Q72 82 60 88 Q48 82 48 70 Z" fill="url(#ab-miel)" stroke="#4b2236" strokeWidth="2.6" />
-        <path d="M49 64 H71" stroke="#4b2236" strokeWidth="4" />
-        <path d="M50.5 74 H69.5" stroke="#4b2236" strokeWidth="4" />
-        <path d="M60 88 V95" stroke="#4b2236" strokeWidth="2.6" />
-        {/* cabeza */}
-        <circle cx="60" cy="41" r="8.5" fill="url(#ab-miel)" stroke="#4b2236" strokeWidth="2.6" />
-        <circle cx="57" cy="40.5" r="1.4" fill="#4b2236" />
-        <circle cx="63" cy="40.5" r="1.4" fill="#4b2236" />
-        <path d="M57.6 44 Q60 46 62.4 44" fill="none" stroke="#4b2236" strokeWidth="1.4" />
-        <circle cx="54.5" cy="44" r="1.6" fill="#ff9cc0" opacity="0.85" />
-        <circle cx="65.5" cy="44" r="1.6" fill="#ff9cc0" opacity="0.85" />
-      </g>
-    </svg>
+    <span className={`inline-block ${animada ? "simbolo-flota" : ""} ${className}`} style={{ width: size }}>
+      <Marca variante={variante} className="h-auto w-full" />
+    </span>
   );
-}
-
-/** Compatibilidad: abeja en doble hexágono (versión amigable). */
-export function HexBee({ size = 40, className = "" }: { size?: number; color?: string; className?: string }) {
-  return <AbejaAmigable size={size} className={className} />;
 }
 
 /** Icono de línea para cada categoría del catálogo (sustituye a los emojis). */

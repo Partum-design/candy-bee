@@ -7,7 +7,7 @@ import { ArrowLeft, PartyPopper } from "lucide-react";
 import { acciones, useStore } from "@/lib/store";
 import { datosDeCita, decodificarPase, rutaPase } from "@/lib/pase";
 import { PaseCita } from "@/components/cita/PaseCita";
-import { AbejaAmigable, Logo, PanalFlotante } from "@/components/marca";
+import { Simbolo, Logo, PanalFlotante } from "@/components/marca";
 
 export default function CitaPage() {
   return (
@@ -63,7 +63,7 @@ function Pase() {
           />
         ) : (
           <div className="card mx-auto max-w-md p-10 text-center">
-            <div className="mx-auto w-fit"><AbejaAmigable size={72} /></div>
+            <div className="mx-auto w-fit"><Simbolo size={72} /></div>
             <h1 className="mt-4 text-xl font-bold">No encontramos esta cita</h1>
             <p className="mt-2 text-sm text-ciruela-suave">Revisa el enlace de tu confirmación o agenda una nueva.</p>
             <Link href="/reservar" className="btn-rosa mt-6 px-6 py-3 text-sm">Agendar cita</Link>
